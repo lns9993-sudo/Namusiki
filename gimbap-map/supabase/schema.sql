@@ -247,7 +247,7 @@ begin
     delete from storage.objects
      where bucket_id = 'gimbap-photos'
        and split_part(name, '/', 1) = v_shop
-       and split_part(name, '/', 2) like v_voter || '-%';
+       and left(split_part(name, '/', 2), length(v_voter) + 1) = v_voter || '-';
   end if;
   return json_build_object('ok', true, 'id', target_review_id, 'had_photo', coalesce(v_photo, '') <> '');
 end $$;
@@ -265,7 +265,7 @@ begin
     delete from storage.objects
      where bucket_id = 'gimbap-photos'
        and split_part(name, '/', 1) = v_shop
-       and split_part(name, '/', 2) like v_voter || '-%';
+       and left(split_part(name, '/', 2), length(v_voter) + 1) = v_voter || '-';
   end if;
   return json_build_object('ok', true, 'id', target_review_id);
 end $$;
@@ -284,7 +284,7 @@ begin
     delete from storage.objects
      where bucket_id = 'gimbap-photos'
        and split_part(name, '/', 1) = v_shop
-       and split_part(name, '/', 2) like v_voter || '-%';
+       and left(split_part(name, '/', 2), length(v_voter) + 1) = v_voter || '-';
   end if;
   return json_build_object('ok', true, 'id', target_review_id);
 end $$;
