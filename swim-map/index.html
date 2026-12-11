@@ -1857,6 +1857,36 @@
     });
   }
 
+  /* Nominatim 이 비어 있을 때 쓰는 두 번째 장소 검색 (Photon, 한국 결과만) */
+  function searchPhoton(q){
+    var url = 'https://photon.komoot.io/api/?limit=6&q=' + encodeURIComponent(q);
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(data){
+      var feats = (data && data.features) || [];
+      return feats.filter(function(f){
+        var p = (f && f.properties) || {};
+        var where = String(p.state || '') + String(p.city || '') + String(p.district || '');
+        return /Korea|대한민국/i.test(String(p.country || '')) ||
+          /서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주/.test(where);
+      }).map(function(f){
+        var p = f.properties || {};
+        var c = (f.geometry && f.geometry.coordinates) || [];
+        return {
+          name: p.name || p.street || '',
+          display_name: [p.name, p.street, p.housenumber, p.district, p.city, p.state].filter(Boolean).join(', '),
+          lat: String(c[1]),
+          lon: String(c[0]),
+          address: {
+            state: p.state, city: p.city, borough: p.district,
+            road: p.street, house_number: p.housenumber, postcode: p.postcode
+          }
+        };
+      });
+    });
+  }
+
   function doPlaceSearch(){
     var q = oneLine(els.placeQuery.value, 60);
     if (q.length < 2) { els.searchHint.textContent = '두 글자 이상 적어 주세요.'; return; }
@@ -1866,11 +1896,14 @@
     els.searchHint.textContent = '지도에서 찾는 중…';
     clear(els.searchResults);
 
-    searchPlaces(q).then(function(rows){
+    searchPlaces(q).catch(function(){ return []; }).then(function(rows){
+      if (rows && rows.length) return rows;
+      return searchPhoton(q);
+    }).then(function(rows){
       state.draft.results = rows || [];
       els.searchHint.textContent = state.draft.results.length
         ? '수영장을 고르면 이름·주소·위치가 자동으로 채워져요.'
-        : '검색 결과가 없어요. 주소나 동네 이름으로 다시 찾아보세요.';
+        : '검색 결과가 없어요. 도로명 주소나 동네 이름으로 다시 찾아보세요.';
       renderSearchResults();
     }).catch(function(){
       els.searchHint.textContent = '장소 검색을 쓰지 못했어요. 직접 적고 지도에서 위치를 찍어 주세요.';
