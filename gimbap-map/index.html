@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1B2620">
-<title>🍙 우장산 김밥 도장깨기 지도</title>
-<meta name="description" content="우장산 김밥집 3곳의 위치·영업시간을 한눈에 보고, 별점·속재료 비율·한줄평을 남겨 보세요. 버튼 하나로 네이버 지도 앱에서 바로 길찾기!">
+<title>🍙 김밥 도장깨기 지도</title>
+<meta name="description" content="전국의 김밥집 위치·영업시간을 한눈에 보고, 별점·속재료 비율·한줄평을 남겨 보세요. 내 동네 김밥집도 직접 추가할 수 있고, 버튼 하나로 네이버 지도 앱에서 바로 길찾기!">
 <link rel="canonical" href="https://lns9993-sudo.github.io/Namusiki/gimbap-map/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 
 <!-- 카톡·문자 공유 미리보기 -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="우장산 김밥 도장깨기 지도">
-<meta property="og:title" content="🍙 우장산 김밥 도장깨기 지도">
-<meta property="og:description" content="김밥집 1인 1표 별점·속재료 비율·한줄평을 남기고 네이버 지도 앱으로 바로 열어보세요!">
+<meta property="og:site_name" content="김밥 도장깨기 지도">
+<meta property="og:title" content="🍙 김밥 도장깨기 지도">
+<meta property="og:description" content="전국 김밥집 1인 1표 별점·속재료 비율·한줄평을 남기고 네이버 지도 앱으로 바로 열어보세요!">
 <meta property="og:url" content="https://lns9993-sudo.github.io/Namusiki/gimbap-map/">
 <meta property="og:image" content="https://lns9993-sudo.github.io/Namusiki/gimbap-map/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="우장산 김밥 도장깨기 지도 — 김밥집 별점·속재료 비율·한줄평">
+<meta property="og:image:alt" content="김밥 도장깨기 지도 — 전국 김밥집 별점·속재료 비율·한줄평">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🍙 우장산 김밥 도장깨기 지도">
-<meta name="twitter:description" content="김밥집 1인 1표 별점·속재료 비율·한줄평을 남기고 네이버 지도 앱으로 바로 열어보세요!">
+<meta name="twitter:title" content="🍙 김밥 도장깨기 지도">
+<meta name="twitter:description" content="전국 김밥집 1인 1표 별점·속재료 비율·한줄평을 남기고 네이버 지도 앱으로 바로 열어보세요!">
 <meta name="twitter:image" content="https://lns9993-sudo.github.io/Namusiki/gimbap-map/og-image.png">
 
 <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
@@ -513,7 +513,7 @@
         </svg>
         <div class="hero-title">
           <h1>김밥 도장깨기 지도</h1>
-          <p>우장산 한 바퀴 · 한 사람 한 표</p>
+          <p>전국 한 바퀴 · 한 사람 한 표</p>
         </div>
         <button class="share-btn" id="shareBtn" type="button" aria-label="이 지도 링크 공유하기">
           <span aria-hidden="true">🔗</span><span class="share-label">링크 공유</span>
@@ -548,13 +548,13 @@
   <div class="layout">
     <div class="col-map">
       <section class="mapwrap" id="mapWrap" aria-label="김밥집 지도">
-        <div id="map" role="application" aria-label="우장산 김밥집 지도"></div>
+        <div id="map" role="application" aria-label="전국 김밥집 지도"></div>
         <div class="map-banner" id="pinBanner" hidden>
           <span>지도를 눌러 이 가게의 위치를 찍어 주세요.</span>
           <button type="button" id="pinCancel">취소</button>
         </div>
       </section>
-      <p class="mapnote" id="mapNote">🧭 <b>김밥 지도</b> · 아래에서 집을 고르면 핀이 그쪽으로 이동해요</p>
+      <p class="mapnote" id="mapNote">🧭 <b>김밥 지도</b> · 아래에서 집을 고르면 핀이 그쪽으로 이동해요 · 전국 어디든 추가할 수 있어요</p>
 
       <section class="place" id="placeInfo" aria-live="polite"></section>
     </div>
@@ -598,11 +598,11 @@
   </label>
   <label class="form-field">
     <span>동네</span>
-    <input id="newArea" type="text" maxlength="20" placeholder="예: 마곡" autocomplete="off">
+    <input id="newArea" type="text" maxlength="20" placeholder="예: 해운대" autocomplete="off">
   </label>
   <label class="form-field">
     <span>주소 (선택)</span>
-    <input id="newAddress" type="text" maxlength="60" placeholder="예: 서울 강서구 마곡중앙로 1" autocomplete="off">
+    <input id="newAddress" type="text" maxlength="60" placeholder="예: 부산 해운대구 해운대로 1" autocomplete="off">
   </label>
   <label class="form-field">
     <span>영업 시간 (선택)</span>
@@ -689,7 +689,7 @@
     { min: 0, name: '김밥 입문자', emoji: '🥢' },
     { min: 1, name: '김밥 견습생', emoji: '🍙' },
     { min: 2, name: '김밥 감별사', emoji: '🔍' },
-    { min: 3, name: '우장산 김밥왕', emoji: '👑' },
+    { min: 3, name: '김밥왕', emoji: '👑' },
     { min: 5, name: '김밥 도장 전설', emoji: '🏆' }
   ];
 
@@ -1963,8 +1963,8 @@
     var url = pageUrl();
     var n = allShops().length;
     var data = {
-      title: '🍙 우장산 김밥 도장깨기 지도',
-      text: '우장산 김밥집 ' + n + '곳 — 별점·속재료 비율·한줄평 남기고 네이버 지도 앱으로 바로 열기!',
+      title: '🍙 김밥 도장깨기 지도',
+      text: '전국 김밥집 ' + n + '곳 — 별점·속재료 비율·한줄평 남기고 네이버 지도 앱으로 바로 열기!',
       url: url
     };
     if (navigator.share) {
