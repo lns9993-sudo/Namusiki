@@ -1152,7 +1152,7 @@
     state.loading = true;
     renderAll();
     var shopsReq = api('shops?select=id,name,area,address,hours,phone,naver_id,lat,lng,submitted_by,created_at&status=eq.approved&order=created_at.asc');
-    var reviewsReq = api('reviews?select=shop_id,voter_id,nickname,rating,rice_ratio,menu,comment,photo_url,updated_at&order=updated_at.desc');
+    var reviewsReq = api('reviews?select=id,shop_id,voter_id,nickname,rating,rice_ratio,menu,comment,photo_url,updated_at&order=updated_at.desc');
     return Promise.all([shopsReq, reviewsReq]).then(function(res){
       state.shops = (res[0] || []).map(decorate);
       state.reviews = res[1] || [];
@@ -2400,6 +2400,7 @@
 
   function adminClearReviewPhoto(reviewId, who){
     if (!state.admin.pin || state.admin.busy) return;
+    if (!reviewId) { toast('리뷰 번호를 찾지 못했어요 · 새로고침 후 다시 해 주세요'); return; }
     if (!confirm((who ? who + '님의 ' : '리뷰 ') + '사진을 지울까요?\n사진만 지우고 별점·한줄평은 남겨요.')) return;
     state.admin.busy = true;
     state.admin.notice = '';
@@ -2425,6 +2426,7 @@
 
   function adminDeleteReview(reviewId, who){
     if (!state.admin.pin || state.admin.busy) return;
+    if (!reviewId) { toast('리뷰 번호를 찾지 못했어요 · 새로고침 후 다시 해 주세요'); return; }
     if (!confirm((who ? who + '님의 ' : '') + '리뷰를 지울까요?\n별점·한줄평·사진이 함께 사라지고 되돌릴 수 없어요.')) return;
     state.admin.busy = true;
     state.admin.notice = '';
