@@ -457,10 +457,36 @@
   .sr-item{text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:7px 9px;line-height:1.3}
   .sr-item b{display:block;font-size:12px;font-weight:800}
   .sr-item small{display:block;margin-top:1px;font-size:10px;color:var(--ink-3);word-break:break-word}
+  .sr-item .sr-area{display:inline-block;margin-top:4px;font-style:normal;font-size:10px;font-weight:700;color:var(--chip-ink);background:var(--chip);border-radius:999px;padding:2px 7px}
   .loc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px;font-size:11px;color:var(--ink-2)}
   .loc-row b{font-variant-numeric:tabular-nums;color:var(--ink)}
   .two{display:flex;gap:6px}
   .two .field{flex:1;min-width:0}
+
+  /* 신청 시트 — 검색 먼저 */
+  .qfield{margin-top:8px;padding:10px 11px 9px;border-radius:14px;border:1px solid var(--line-2);background:var(--chip)}
+  .qfield-label{display:block;margin-bottom:6px;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--chip-ink)}
+  .qfield .search-row input{padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:14px;color:var(--ink)}
+  .qfield .search-row input::placeholder{color:var(--ink-3)}
+  .qfield .search-row button{padding:0 16px;font-size:13px}
+  .qfield .search-hint{margin-top:6px;color:var(--ink-2)}
+  .qfield .search-results{max-height:216px;margin-top:7px}
+  .qfield .sr-item{background:var(--surface)}
+  .area-line{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11px;color:var(--ink-3)}
+  .area-line .area-label{font-size:10px;font-weight:800;letter-spacing:.05em}
+  .area-line b{font-size:11.5px;color:var(--ink)}
+  .area-line b.empty{font-weight:600;color:var(--ink-3)}
+  .area-line .tool-btn{margin-left:auto}
+  .area-input{width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;color:var(--ink)}
+  .opt{margin-top:13px;padding-top:9px;border-top:1px dashed var(--line-2)}
+  .opt-toggle{display:flex;align-items:center;gap:6px;width:100%;padding:5px 1px;font-size:11.5px;font-weight:800;color:var(--ink-2)}
+  .opt-toggle small{margin-left:auto;font-size:10px;font-weight:700;color:var(--ink-3)}
+  .opt-toggle[aria-expanded="true"] span{color:var(--chip-ink)}
+  .seg-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .seg-line .seg-label{flex:none;width:64px;font-size:10px;font-weight:800;letter-spacing:.03em;color:var(--ink-3)}
+  .nick-line{display:flex;align-items:center;gap:7px;margin-top:13px;font-size:11px;color:var(--ink-3)}
+  .nick-line b{font-size:11.5px;color:var(--ink)}
+  .nick-line .tool-btn{margin-left:auto}
 
   /* 관리자 */
   .admin-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
@@ -616,69 +642,98 @@
 <section class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
   <div class="grab"></div>
   <h2 id="sheetTitle">새 수영장 신청</h2>
-  <p class="sheet-sub">이름만 적어도 신청돼요. 관리자가 승인하면 지도에 공개됩니다.</p>
+  <p class="sheet-sub">이름만 적어도 신청돼요. 검색해서 고르면 이름·주소·동네·위치가 한 번에 채워집니다.</p>
 
-  <label class="field">
-    <span>🔍 지도에서 수영장 검색 (선택)</span>
+  <div class="qfield">
+    <label class="qfield-label" for="placeQuery">🔍 수영장·주소 검색</label>
     <div class="search-row">
-      <input id="placeQuery" type="text" maxlength="60" placeholder="예: 올림픽수영장 / 화곡로65길 62" autocomplete="off">
+      <input id="placeQuery" type="search" maxlength="60" placeholder="예: 잠실실내수영장, 마곡" autocomplete="off" enterkeyhint="search">
       <button id="placeSearchBtn" type="button">검색</button>
     </div>
-  </label>
-  <p class="search-hint" id="searchHint"></p>
-  <div class="search-results" id="searchResults"></div>
+    <p class="search-hint" id="searchHint">수영장 이름이나 동네 이름으로 찾아보세요. 지도에 없는 곳은 이름만 적고 신청해도 됩니다.</p>
+    <div class="search-results" id="searchResults"></div>
+  </div>
 
   <label class="field">
     <span>수영장 이름 *</span>
     <input id="newName" type="text" maxlength="40" placeholder="예: 강서구민올림픽체육센터 수영장" autocomplete="off">
   </label>
   <label class="field">
-    <span>지역·동네</span>
-    <input id="newArea" type="text" maxlength="20" placeholder="예: 강서·화곡" autocomplete="off">
-  </label>
-  <label class="field">
     <span>주소 (선택)</span>
     <input id="newAddress" type="text" maxlength="70" placeholder="예: 서울 강서구 화곡로65길 62" autocomplete="off">
   </label>
-  <label class="field">
-    <span>자유수영 시간 (선택)</span>
-    <input id="newHours" type="text" maxlength="120" placeholder="예: 월·수·금 08:00~08:50 · 12:00~12:50" autocomplete="off">
-  </label>
-  <label class="field">
-    <span>입장료 (선택)</span>
-    <input id="newFee" type="text" maxlength="60" placeholder="예: 성인 3,500원" autocomplete="off">
-  </label>
-  <div class="two">
-    <label class="field">
-      <span>레인 길이</span>
-      <select id="newLane">
-        <option value="25m">25m</option>
-        <option value="50m">50m</option>
-        <option value="기타">기타</option>
-      </select>
-    </label>
-    <label class="field">
-      <span>수질 방식</span>
-      <select id="newWater">
-        <option value="일반 락스">일반 락스</option>
-        <option value="해수·인공해수">해수·인공해수</option>
-        <option value="기타">기타</option>
-      </select>
-    </label>
+  <div class="area-line" id="areaLine">
+    <span class="area-label">동네</span>
+    <b id="areaText" class="empty">주소에서 자동</b>
+    <button type="button" class="tool-btn" id="areaEdit">고치기</button>
   </div>
-  <label class="field">
-    <span>쉬는 시간 (선택)</span>
-    <input id="newBreak" type="text" maxlength="50" placeholder="예: 50분 수영 / 10분 휴식, 쉬는 시간 없음" autocomplete="off">
-  </label>
-  <label class="field">
-    <span>레인 팻말 (선택)</span>
-    <input id="newSigns" type="text" maxlength="50" placeholder="예: 초/중/상 팻말 있음, 팻말 없음" autocomplete="off">
-  </label>
-  <label class="field">
-    <span>전화 (선택)</span>
-    <input id="newPhone" type="tel" maxlength="20" placeholder="예: 02-3661-1999" autocomplete="off">
-  </label>
-  <label class="field">
+  <input id="newArea" class="area-input" type="text" maxlength="20" placeholder="예: 강서·화곡" autocomplete="off" aria-label="동네" hidden>
+
+  <div class="opt">
+    <button type="button" class="opt-toggle" id="optToggle" aria-expanded="false" aria-controls="optBody">
+      <span>＋ 수영 정보 더 넣기</span><small>레인 · 쉬는 시간 · 요금 (선택)</small>
+    </button>
+    <div class="opt-body" id="optBody" hidden>
+      <div class="seg-line">
+        <span class="seg-label">레인 길이</span>
+        <div class="seg" id="segLane" role="group" aria-label="레인 길이">
+          <button type="button" data-v="25m" aria-pressed="false">25m</button>
+          <button type="button" data-v="50m" aria-pressed="false">50m</button>
+          <button type="button" data-v="기타" aria-pressed="true">기타</button>
+        </div>
+      </div>
+      <div class="seg-line">
+        <span class="seg-label">쉬는 시간</span>
+        <div class="seg" id="segBreak" role="group" aria-label="쉬는 시간 유무">
+          <button type="button" data-v="있음" aria-pressed="false">있음</button>
+          <button type="button" data-v="없음" aria-pressed="false">없음</button>
+          <button type="button" data-v="정보 없음" aria-pressed="true">모름</button>
+        </div>
+      </div>
+      <label class="field" id="breakDetailWrap" hidden>
+        <span>쉬는 시간 내용 (선택)</span>
+        <input id="newBreak" type="text" maxlength="50" placeholder="예: 50분 수영 · 10분 휴식" autocomplete="off">
+      </label>
+      <div class="seg-line">
+        <span class="seg-label">레인 팻말</span>
+        <div class="seg" id="segSigns" role="group" aria-label="레인 팻말 유무">
+          <button type="button" data-v="있음" aria-pressed="false">있음</button>
+          <button type="button" data-v="없음" aria-pressed="false">없음</button>
+          <button type="button" data-v="정보 없음" aria-pressed="true">모름</button>
+        </div>
+      </div>
+      <label class="field" id="signsDetailWrap" hidden>
+        <span>레인 팻말 내용 (선택)</span>
+        <input id="newSigns" type="text" maxlength="50" placeholder="예: 초/중/상 팻말 있음" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>자유수영 시간 (선택)</span>
+        <input id="newHours" type="text" maxlength="120" placeholder="예: 월·수·금 08:00~08:50 · 12:00~12:50" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>입장료 (선택)</span>
+        <input id="newFee" type="text" maxlength="60" placeholder="예: 성인 3,500원" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>전화 (선택)</span>
+        <input id="newPhone" type="tel" maxlength="20" placeholder="예: 02-3661-1999" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>수질</span>
+        <select id="newWater">
+          <option value="일반 락스">일반 락스</option>
+          <option value="해수·인공해수">해수·인공해수</option>
+          <option value="기타">기타</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="nick-line" id="nickLine" hidden>
+    <span>신청자</span><b id="nickText"></b>
+    <button type="button" class="tool-btn" id="nickEdit">바꾸기</button>
+  </div>
+  <label class="field" id="nickWrap">
     <span>신청자 닉네임</span>
     <input id="newSubmitter" type="text" maxlength="20" placeholder="예: 남식" autocomplete="off">
   </label>
@@ -830,15 +885,28 @@
     formError: document.getElementById('formError'),
     newName: document.getElementById('newName'),
     newArea: document.getElementById('newArea'),
+    areaLine: document.getElementById('areaLine'),
+    areaText: document.getElementById('areaText'),
+    areaEdit: document.getElementById('areaEdit'),
     newAddress: document.getElementById('newAddress'),
     newHours: document.getElementById('newHours'),
     newFee: document.getElementById('newFee'),
-    newLane: document.getElementById('newLane'),
+    newLane: null,
+    segLane: document.getElementById('segLane'),
+    segBreak: document.getElementById('segBreak'),
+    segSigns: document.getElementById('segSigns'),
     newWater: document.getElementById('newWater'),
     newBreak: document.getElementById('newBreak'),
     newSigns: document.getElementById('newSigns'),
     newPhone: document.getElementById('newPhone'),
     newSubmitter: document.getElementById('newSubmitter'),
+    nickLine: document.getElementById('nickLine'),
+    nickText: document.getElementById('nickText'),
+    nickWrap: document.getElementById('nickWrap'),
+    optToggle: document.getElementById('optToggle'),
+    optBody: document.getElementById('optBody'),
+    breakDetailWrap: document.getElementById('breakDetailWrap'),
+    signsDetailWrap: document.getElementById('signsDetailWrap'),
     placeQuery: document.getElementById('placeQuery'),
     placeSearchBtn: document.getElementById('placeSearchBtn'),
     searchHint: document.getElementById('searchHint'),
@@ -1761,9 +1829,66 @@
   /* ================================================================
      새 수영장 신청
   ================================================================ */
+  var HINT_IDLE = '수영장 이름이나 동네 이름으로 찾아보세요. 지도에 없는 곳은 이름만 적고 신청해도 됩니다.';
+  var placeCache = {};
+
   function resetDraft(){
-    state.draft = { lat: null, lng: null, searching: false, results: null, hint: '', error: '' };
+    state.draft = {
+      lat: null, lng: null, searching: false, results: null, hint: '', error: '',
+      areaEditing: false, nameAuto: false, addrAuto: false, seq: 0, geoSeq: 0
+    };
     if (tempMarker && map) { map.removeLayer(tempMarker); tempMarker = null; }
+  }
+
+  function setSeg(box, value){
+    if (!box) return;
+    var btns = box.querySelectorAll('button[data-v]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].dataset.v === value ? 'true' : 'false');
+    }
+  }
+
+  function getSeg(box, fallback){
+    if (!box) return fallback;
+    var on = box.querySelector('button[aria-pressed="true"]');
+    return on && on.dataset.v ? on.dataset.v : fallback;
+  }
+
+  function setArea(area){
+    var v = oneLine(area || '', 20);
+    els.newArea.value = v;
+    els.areaText.textContent = v || '주소에서 자동';
+    els.areaText.classList.toggle('empty', !v);
+  }
+
+  function renderArea(){ setArea(els.newArea.value); }
+
+  function setAreaEditing(on){
+    if (!els.newArea) return;
+    state.draft.areaEditing = !!on;
+    els.newArea.hidden = !on;
+    els.areaText.hidden = !!on;
+    els.areaEdit.textContent = on ? '확인' : '고치기';
+    if (on) {
+      setTimeout(function(){ try { els.newArea.focus(); els.newArea.select(); } catch (e) {} }, 40);
+    } else {
+      els.newArea.value = oneLine(els.newArea.value, 20);
+      renderArea();
+    }
+  }
+
+  function renderNick(){
+    var nick = state.nickname || '';
+    if (nick) {
+      els.nickText.textContent = nick;
+      els.nickLine.hidden = false;
+      els.nickWrap.hidden = true;
+      els.newSubmitter.value = nick;
+    } else {
+      els.nickLine.hidden = true;
+      els.nickWrap.hidden = false;
+    }
+    els.newSubmitter.hidden = els.nickWrap.hidden;
   }
 
   function openSheet(reset){
@@ -1773,7 +1898,6 @@
       els.newAddress.value = '';
       els.newHours.value = '';
       els.newFee.value = '';
-      els.newLane.value = '25m';
       els.newWater.value = '일반 락스';
       els.newBreak.value = '';
       els.newSigns.value = '';
@@ -1781,15 +1905,25 @@
       els.newSubmitter.value = state.nickname || '';
       els.placeQuery.value = '';
       els.formError.textContent = '';
-      els.searchHint.textContent = '';
+      els.searchHint.textContent = HINT_IDLE;
       clear(els.searchResults);
+      setSeg(els.segLane, '기타');
+      setSeg(els.segBreak, '정보 없음');
+      setSeg(els.segSigns, '정보 없음');
+      els.breakDetailWrap.hidden = true;
+      els.signsDetailWrap.hidden = true;
+      els.optBody.hidden = true;
+      els.optToggle.setAttribute('aria-expanded', 'false');
+      setAreaEditing(false);
       resetDraft();
     }
+    renderArea();
+    renderNick();
     renderLocRow();
     els.backdrop.classList.add('open');
     els.sheet.classList.add('open');
     els.sheet.setAttribute('aria-hidden', 'false');
-    setTimeout(function(){ try { els.newName.focus(); } catch (e) {} }, 320);
+    setTimeout(function(){ try { els.placeQuery.focus(); } catch (e) {} }, 320);
   }
 
   function closeSheet(){
@@ -1849,8 +1983,111 @@
     return bits.length ? bits[0].trim() : '';
   }
 
+  /* 동네(area) 자동 추출 — '강서구 화곡동' → '강서·화곡' */
+  var AREA_SUFFIX = ['특별자치시', '특별자치도', '특별시', '광역시', '자치구', '자치군', '구', '시', '군', '동', '읍', '면', '가', '리'];
+  function trimSuffix(v){
+    v = String(v || '').trim();
+    if (!v) return '';
+    for (var i = 0; i < AREA_SUFFIX.length; i++) {
+      var suf = AREA_SUFFIX[i];
+      if (v.length > suf.length + 1 && v.slice(-suf.length) === suf) return v.slice(0, -suf.length).trim();
+    }
+    return v;
+  }
+
+  function deriveArea(r){
+    var a = (r && typeof r.address === 'object' && r.address) ? r.address : null;
+    if (!a) return deriveAreaFromText(koreanAddress(r));
+
+    var guRaw = String(a.city_district || a.borough || a.district || a.county || '').trim();
+    /* 구 자리에 '잠실2동' 같은 동 이름이 들어오는 경우가 있다 */
+    var gu = /(동|읍|면)$/.test(guRaw) ? '' : trimSuffix(guRaw);
+
+    var cands = [a.suburb, a.neighbourhood, a.quarter, a.village, a.hamlet, a.locality];
+    if (!gu && /(동|읍|면)$/.test(guRaw)) cands.unshift(guRaw);
+    var dong = '';
+    for (var i = 0; i < cands.length; i++) {
+      var raw = String(cands[i] || '').trim();
+      if (!raw) continue;
+      var d = trimSuffix(raw.replace(/제?\s*\d+\s*동?$/, '').replace(/\d+가$/, ''));
+      if (!d) continue;
+      if (d.length > 6) { if (!dong) dong = d.slice(0, 6); continue; }
+      dong = d;
+      break;
+    }
+
+    var out = (gu && dong && gu !== dong) ? (gu + '·' + dong) : (gu || dong);
+    return (out || deriveAreaFromText(koreanAddress(r))).slice(0, 20);
+  }
+
+  /* 주소 글자에서 동네 뽑기 — '서울 강서구 화곡로65길 62' → '강서·화곡' */
+  function deriveAreaFromText(text){
+    var bits = String(text || '').split(/\s+/).filter(Boolean);
+    var gu = '', gun = '', si = '', dong = '';
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i];
+      if (b.length > 10) continue;
+      if (!gu && /구$/.test(b)) { gu = b; continue; }
+      if (!gun && /군$/.test(b)) { gun = b; continue; }
+      if (!si && /시$/.test(b) && !/(특별시|광역시|특별자치시)$/.test(b)) { si = b; continue; }
+      if (!dong && /(동|읍|면)$/.test(b) && !/(로|길)$/.test(b)) { dong = b; continue; }
+    }
+    var base = trimSuffix(gu || gun || si || '');
+    var d = trimSuffix(String(dong).replace(/제?\s*\d+\s*동?$/, '').replace(/\d+가$/, ''));
+    var out = (base && d && base !== d) ? (base + '·' + d) : (base || d);
+    return out.slice(0, 20);
+  }
+
+  /* 결과가 실제 시설(POI)인지 — 도로명 주소 결과와 구분한다 */
+  function isPoi(r){
+    var cat = String((r && (r.category || r.osm_key)) || '').toLowerCase();
+    var typ = String((r && (r.type || r.osm_value)) || '').toLowerCase();
+    if (['amenity', 'leisure', 'building', 'tourism', 'shop', 'office', 'healthcare', 'man_made', 'club', 'water', 'landuse'].indexOf(cat) >= 0) return true;
+    return /swimming|water_park|sports_centre|fitness|stadium|community_centre|public_pool/.test(typ);
+  }
+
+  /* 수영장 이름으로 쓸 만한 이름만 (도로명·동네 이름은 비워 둔다) */
+  function pickName(r){
+    var name = String((r && r.name) || '').trim();
+    if (!name) return '';
+    if (isPoi(r)) return name;
+    if (/수영|스윔|풀|아쿠아|swim|aquatic/i.test(name)) return name;
+    return '';
+  }
+
+  function reverseGeocode(lat, lng){
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=ko&lat=' +
+      encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
+  /* 지도에서 찍은 좌표(또는 이름만 아는 장소)로 주소·동네를 채운다 */
+  function fillFromCoords(lat, lng, done){
+    var token = ++state.draft.geoSeq;
+    reverseGeocode(lat, lng).then(function(r){
+      if (token !== state.draft.geoSeq || !r || r.error) return false;
+      var addr = oneLine(koreanAddress(r), 70);
+      var area = deriveArea(r);
+      if (addr && (!els.newAddress.value.trim() || state.draft.addrAuto)) {
+        els.newAddress.value = addr;
+        state.draft.addrAuto = true;
+      }
+      var nextArea = area || deriveAreaFromText(els.newAddress.value);
+      if (nextArea) {
+        setArea(nextArea);
+        if (!state.draft.areaEditing) renderArea();
+      }
+      return !!(addr || nextArea);
+    }).catch(function(){ return false; }).then(function(ok){
+      if (typeof done === 'function' && token === state.draft.geoSeq) done(ok);
+    });
+  }
+
   function searchPlaces(q){
-    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=kr&limit=6&accept-language=ko&q=' +
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=kr&limit=8&accept-language=ko&q=' +
       encodeURIComponent(q);
     return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1858,9 +2095,9 @@
     });
   }
 
-  /* Nominatim 이 비어 있을 때 쓰는 두 번째 장소 검색 (Photon, 한국 결과만) */
+  /* 두 번째 장소 검색 (Photon, 한국 결과만) — Nominatim 과 같이 돌려 결과를 합칩니다 */
   function searchPhoton(q){
-    var url = 'https://photon.komoot.io/api/?limit=6&lang=default&q=' + encodeURIComponent(q);
+    var url = 'https://photon.komoot.io/api/?limit=8&lang=default&q=' + encodeURIComponent(q);
     return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
@@ -1879,8 +2116,13 @@
           display_name: [p.name, p.street, p.housenumber, p.district, p.city, p.state].filter(Boolean).join(', '),
           lat: String(c[1]),
           lon: String(c[0]),
+          category: p.osm_key || '',
+          type: p.osm_value || '',
           address: {
-            state: p.state, city: p.city, borough: p.district,
+            state: p.state, city: p.city, county: p.county,
+            /* Photon 의 district 는 서울에서는 구, 지방에서는 동으로 들어온다 */
+            city_district: /(구|군)$/.test(String(p.district || '')) ? p.district : '',
+            suburb: p.locality || (/[구시군]$/.test(String(p.district || '')) ? '' : p.district),
             road: p.street, house_number: p.housenumber, postcode: p.postcode
           }
         };
@@ -1888,28 +2130,82 @@
     });
   }
 
+  function placeKey(r){
+    return String(placeLabel(r) || '').replace(/\s+/g, '').toLowerCase() + '@' +
+      Math.round(Number(r.lat) * 100) + ',' + Math.round(Number(r.lon) * 100);
+  }
+
+  function poolRank(r){
+    var n = String(placeLabel(r) || '');
+    var poolWord = /수영|스윔|풀|아쿠아|swim|aquatic/i.test(n);
+    var notPool = /자전거|공원|대교|거리|광장|시장|로$|길$|역$|정류장/.test(n);
+    if (poolWord && !notPool) return 3;
+    if (/체육|스포츠|레포츠|레저|문화|센터|워터|water/i.test(n)) return 2;
+    if (isPoi(r)) return 1;
+    return 0;
+  }
+
+  function mergePlaces(a, b){
+    var out = [], seen = {};
+    var add = function(list){
+      (list || []).forEach(function(r){
+        if (!r) return;
+        var lat = Number(r.lat), lon = Number(r.lon);
+        if (!isFinite(lat) || !isFinite(lon) || !lat || !lon) return;
+        var k = placeKey(r);
+        if (seen[k]) return;
+        seen[k] = true;
+        out.push(r);
+      });
+    };
+    add(a); add(b);
+    out.sort(function(x, y){ return poolRank(y) - poolRank(x); });
+    return out.slice(0, 10);
+  }
+
   function doPlaceSearch(){
     var q = oneLine(els.placeQuery.value, 60);
     if (q.length < 2) { els.searchHint.textContent = '두 글자 이상 적어 주세요.'; return; }
+
+    var cached = placeCache[q.toLowerCase()];
+    if (cached) {
+      state.draft.results = cached;
+      els.searchHint.textContent = cached.length
+        ? '고르면 이름·주소·동네·위치가 자동으로 채워져요.'
+        : '검색 결과가 없어요. 동네 이름으로 다시 찾거나 이름만 적고 신청해도 됩니다.';
+      renderSearchResults();
+      if (!cached.length) clear(els.searchResults);
+      return;
+    }
+
+    var seq = ++state.draft.seq;
     state.draft.searching = true;
     els.placeSearchBtn.disabled = true;
     els.placeSearchBtn.textContent = '…';
     els.searchHint.textContent = '지도에서 찾는 중…';
     clear(els.searchResults);
 
-    searchPlaces(q).catch(function(){ return []; }).then(function(rows){
-      if (rows && rows.length) return rows;
-      return searchPhoton(q);
-    }).then(function(rows){
-      state.draft.results = rows || [];
-      els.searchHint.textContent = state.draft.results.length
-        ? '수영장을 고르면 이름·주소·위치가 자동으로 채워져요.'
-        : '검색 결과가 없어요. 도로명 주소나 동네 이름으로 다시 찾아보세요.';
-      renderSearchResults();
+    Promise.all([
+      searchPlaces(q).catch(function(){ return []; }),
+      searchPhoton(q).catch(function(){ return []; })
+    ]).then(function(pair){
+      if (seq !== state.draft.seq) return;
+      var rows = mergePlaces(pair[0], pair[1]);
+      placeCache[q.toLowerCase()] = rows;
+      state.draft.results = rows;
+      if (rows.length) {
+        els.searchHint.textContent = '고르면 이름·주소·동네·위치가 자동으로 채워져요.';
+        renderSearchResults();
+      } else {
+        clear(els.searchResults);
+        els.searchHint.textContent = '검색 결과가 없어요. 동네 이름이나 도로명 주소로 다시 찾거나, 이름만 적고 지도에서 위치를 찍어 주세요.';
+      }
     }).catch(function(){
-      els.searchHint.textContent = '장소 검색을 쓰지 못했어요. 직접 적고 지도에서 위치를 찍어 주세요.';
+      if (seq !== state.draft.seq) return;
       clear(els.searchResults);
+      els.searchHint.textContent = '장소 검색을 쓰지 못했어요. 이름을 직접 적고 지도에서 위치를 찍어 주세요.';
     }).then(function(){
+      if (seq !== state.draft.seq) return;
       state.draft.searching = false;
       els.placeSearchBtn.disabled = false;
       els.placeSearchBtn.textContent = '검색';
@@ -1920,30 +2216,58 @@
     clear(els.searchResults);
     var rows = state.draft.results || [];
     rows.forEach(function(r){
-      var label = placeLabel(r);
+      var label = placeLabel(r) || '이름 없는 장소';
       var addr = koreanAddress(r);
-      var b = el('button', { class: 'sr-item', type: 'button' }, [
+      var area = deriveArea(r);
+      var kids = [
         el('b', { text: label }),
-        el('small', { text: addr })
-      ]);
-      b.addEventListener('click', function(){ pickPlace(r, label, addr); });
+        el('small', { text: addr || '주소 정보 없음' })
+      ];
+      if (area) kids.push(el('i', { class: 'sr-area', text: '동네 ' + area }));
+      var b = el('button', { class: 'sr-item', type: 'button' }, kids);
+      b.addEventListener('click', function(){ pickPlace(r); });
       els.searchResults.appendChild(b);
     });
   }
 
-  function pickPlace(r, label, addr){
+  function pickPlace(r){
+    var addr = oneLine(koreanAddress(r), 70);
+    var area = deriveArea(r);
     var lat = Number(r.lat), lng = Number(r.lon);
+
+    var name = pickName(r);
+    if (name && (!els.newName.value.trim() || state.draft.nameAuto)) {
+      els.newName.value = name.slice(0, 40);
+      state.draft.nameAuto = true;
+    }
+    if (addr && (!els.newAddress.value.trim() || state.draft.addrAuto)) {
+      els.newAddress.value = addr;
+      state.draft.addrAuto = true;
+    }
+    var nextArea = area || deriveAreaFromText(els.newAddress.value);
+    if (nextArea) setArea(nextArea);
     if (isFinite(lat) && isFinite(lng)) { state.draft.lat = lat; state.draft.lng = lng; }
-    if (!els.newName.value.trim()) els.newName.value = label.slice(0, 40);
-    if (!els.newAddress.value.trim()) els.newAddress.value = addr.slice(0, 70);
-    var name = els.newName.value;
-    els.searchHint.textContent = /수영|스윔|풀|swim|아쿠아|aquatic|체육/i.test(name)
-      ? '좋아요! 이름·주소·위치를 채웠어요.'
-      : '“' + name + '” 이름에 ‘수영’이 없어요. 수영장이 맞는지 한 번 더 확인해 주세요.';
+    if (state.draft.areaEditing) setAreaEditing(false);
+    renderArea();
+
     clear(els.searchResults);
     state.draft.results = null;
+    els.placeQuery.value = '';
     renderLocRow();
     placeTempMarker();
+
+    var shown = els.newName.value.trim();
+    if (!shown) {
+      els.searchHint.textContent = '주소·동네를 채웠어요. 수영장 이름만 적으면 돼요.';
+      try { els.newName.focus(); } catch (e) {}
+    } else if (/수영|스윔|풀|swim|아쿠아|aquatic|체육/i.test(shown)) {
+      els.searchHint.textContent = '좋아요! 이름·주소·동네·위치를 채웠어요. 이제 ‘신청하기’만 누르면 됩니다.';
+    } else {
+      els.searchHint.textContent = '“' + shown + '” 이름에 ‘수영’이 없어요. 수영장이 맞는지 한 번 더 확인해 주세요.';
+    }
+
+    /* 주소나 동네가 비었을 때만 한 번 더 되짚어 본다 (검색 API 를 연달아 부르지 않도록) */
+    if (isFinite(lat) && isFinite(lng) && (!addr || !nextArea)) fillFromCoords(lat, lng);
   }
 
   function placeTempMarker(){
@@ -1978,7 +2302,33 @@
     stopPinPick();
     placeTempMarker();
     openSheet(false);
+    renderLocRow();
+    els.searchHint.textContent = '지도에서 자리를 찍었어요. 주소·동네를 채우는 중…';
+    fillFromCoords(state.draft.lat, state.draft.lng, function(ok){
+      if (!ok) {
+        els.searchHint.textContent = '위치를 찍었어요. 주소는 직접 적어 주세요.';
+        return;
+      }
+      if (els.newName.value.trim()) {
+        els.searchHint.textContent = '주소·동네를 채웠어요. 이제 ‘신청하기’만 누르면 됩니다.';
+      } else {
+        els.searchHint.textContent = '주소·동네를 채웠어요. 수영장 이름만 적으면 돼요.';
+        try { els.newName.focus(); } catch (err) {}
+      }
+    });
     toast('위치를 찍었어요 📍');
+  }
+
+  function breakTimeValue(){
+    var v = getSeg(els.segBreak, '정보 없음');
+    if (v === '있음') return oneLine(els.newBreak.value, 50) || '있음';
+    return v;
+  }
+
+  function laneSignsValue(){
+    var v = getSeg(els.segSigns, '정보 없음');
+    if (v === '있음') return oneLine(els.newSigns.value, 50) || '있음';
+    return v;
   }
 
   function saveNewPool(){
@@ -2005,19 +2355,20 @@
     btn.textContent = '신청 중…';
 
     var submitter = oneLine(els.newSubmitter.value, 20) || state.nickname || '익명';
+    var area = oneLine(els.newArea.value, 20);
     var id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
     var body = {
       id: id,
       name: name,
-      area: oneLine(els.newArea.value, 20),
+      area: area,
       address: oneLine(els.newAddress.value, 70),
       free_swim_hours: oneLine(els.newHours.value, 120),
       fee: oneLine(els.newFee.value, 60),
       phone: oneLine(els.newPhone.value, 20),
-      lane_length: els.newLane.value,
+      lane_length: getSeg(els.segLane, '기타'),
       water_type: els.newWater.value,
-      break_time: oneLine(els.newBreak.value, 50) || '정보 없음',
-      lane_signs: oneLine(els.newSigns.value, 50) || '정보 없음',
+      break_time: breakTimeValue(),
+      lane_signs: laneSignsValue(),
       naver_id: null,
       lat: state.draft.lat,
       lng: state.draft.lng,
@@ -2691,13 +3042,66 @@
     if (e.key === 'Enter') { e.preventDefault(); doPlaceSearch(); }
   });
 
+  /* 키보드가 「주소·동네」까지 채워 주도록, 타이핑이淅치면 알아서 찾아 본다 */
+  var searchTimer = null;
+  els.placeQuery.addEventListener('input', function(){
+    clearTimeout(searchTimer);
+    var q = oneLine(els.placeQuery.value, 60);
+    if (q.length < 2) {
+      if (!q) {
+        els.searchHint.textContent = HINT_IDLE;
+        clear(els.searchResults);
+        state.draft.results = null;
+      }
+      return;
+    }
+    searchTimer = setTimeout(function(){ doPlaceSearch(); }, 800);
+  });
+
+  [['segLane', null], ['segBreak', els.breakDetailWrap], ['segSigns', els.signsDetailWrap]].forEach(function(pair){
+    var box = document.getElementById(pair[0]);
+    if (!box) return;
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-v]');
+      if (!b) return;
+      setSeg(box, b.dataset.v);
+      if (pair[1]) pair[1].hidden = b.dataset.v !== '있음';
+    });
+  });
+
+  els.optToggle.addEventListener('click', function(){
+    var open = els.optBody.hidden;
+    els.optBody.hidden = !open;
+    els.optToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    els.optToggle.querySelector('span').textContent = open ? '－ 수영 정보 접기' : '＋ 수영 정보 더 넣기';
+  });
+
+  els.areaEdit.addEventListener('click', function(){ setAreaEditing(!state.draft.areaEditing); });
+  els.newArea.addEventListener('input', function(){ if (!state.draft.areaEditing) renderArea(); });
+  els.newArea.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); setAreaEditing(false); }
+  });
+
+  /* 이름·주소를 직접 고쳐 쓰면 자동 채움을 멈추고 동네를 주소에서 다시 뽑는다 */
+  els.newName.addEventListener('input', function(){ state.draft.nameAuto = false; });
+  els.newAddress.addEventListener('input', function(){
+    state.draft.addrAuto = false;
+    setArea(deriveAreaFromText(els.newAddress.value));
+  });
+
+  els.nickEdit.addEventListener('click', function(){
+    els.nickLine.hidden = true;
+    els.nickWrap.hidden = false;
+    els.newSubmitter.hidden = false;
+    setTimeout(function(){ try { els.newSubmitter.focus(); els.newSubmitter.select(); } catch (e) {} }, 40);
+  });
+
   els.backdrop.addEventListener('click', function(){
     if (els.adminSheet.classList.contains('open')) closeAdmin();
     else closeSheet();
   });
 
-  [els.newName, els.newSubmitter, els.placeQuery, els.newArea, els.newAddress, els.newHours, els.newFee,
-   els.newBreak, els.newSigns, els.newPhone].forEach(function(input, idx, arr){
+  [els.newName, els.newAddress, els.newHours, els.newFee, els.newBreak, els.newSigns, els.newPhone, els.newSubmitter].forEach(function(input, idx, arr){
     input.addEventListener('keydown', function(e){
       if (e.key !== 'Enter') return;
       e.preventDefault();
