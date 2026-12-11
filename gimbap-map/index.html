@@ -679,7 +679,7 @@
 <section class="sheet" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminTitle" aria-hidden="true">
   <div class="grab"></div>
   <h2 id="adminTitle">🔒 관리자</h2>
-  <p class="sheet-sub">신청된 김밥집을 확인하고 승인·거절해요.</p>
+  <p class="sheet-sub">신청을 승인·거절하고, 등록된 가게 정보도 고칠 수 있어요.</p>
 
   <div id="adminLogin">
     <label class="form-field">
@@ -991,8 +991,8 @@
 
   function decorate(row){
     var id = String((row && row.id) || '');
-    var lat = Number(row && row.lat);
-    var lng = Number(row && row.lng);
+    var lat = (row && row.lat != null && row.lat !== '') ? Number(row.lat) : NaN;
+    var lng = (row && row.lng != null && row.lng !== '') ? Number(row.lng) : NaN;
     if (!isFinite(lat)) lat = null;
     if (!isFinite(lng)) lng = null;
     return {
@@ -2193,11 +2193,11 @@
       return api('rpc/admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
     }).then(function(rows){
       state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
       state.admin.busy = false;
       state.admin.notice = label + ' 완료';
       renderAdmin();
-      return loadData();
-    }).then(function(){
       toast(label + ' 완료');
     }).catch(function(e){
       state.admin.busy = false;
