@@ -1796,6 +1796,7 @@
     els.backdrop.classList.remove('open');
     els.sheet.classList.remove('open');
     els.sheet.setAttribute('aria-hidden', 'true');
+    if (tempMarker && map) { map.removeLayer(tempMarker); tempMarker = null; }
     if (document.activeElement && els.sheet.contains(document.activeElement)) {
       var btn = document.getElementById('openAdd');
       if (btn) btn.focus();
