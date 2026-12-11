@@ -38,10 +38,11 @@ python3 -m http.server 8000
 
 ## 배포
 
-`main` 브랜치에 push하면 GitHub Pages가 자동으로 다시 배포합니다.
+`Namusiki` 저장소에서 `main`과 `gh-pages` 두 브랜치를 같은 내용으로 push하면 GitHub Pages(`gh-pages` 브랜치 서빙)가 자동으로 다시 배포합니다.
 
 ```bash
 git add -A
 git commit -m "지도 내용 수정"
-git push
+git push origin main
+git push origin main:gh-pages
 ```
