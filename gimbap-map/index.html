@@ -527,6 +527,40 @@
   .rv.mine{background:var(--pickle-soft);border-radius:10px;padding:8px 9px;margin-top:6px}
   .rv.mine:first-of-type{border-top:0}
 
+  /* ---------- 리뷰 사진 (1장) ---------- */
+  .photo-pick{margin-top:2px}
+  .photo-input{display:none}
+  .photo-btn{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    border:1px dashed var(--line-2);background:var(--surface-2);border-radius:12px;
+    padding:11px 12px;font-family:'Jua',sans-serif;font-size:13px;color:var(--ink-2);
+  }
+  .photo-btn:active{border-color:var(--pickle);color:var(--ink)}
+  .photo-btn[disabled]{opacity:.6}
+  .photo-preview{position:relative;margin-top:8px}
+  .photo-preview img{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+  .photo-x{
+    position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;
+    background:rgba(14,20,15,.74);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center;
+    box-shadow:0 4px 10px -4px rgba(0,0,0,.7);
+  }
+  .photo-note{margin:5px 2px 0;font-size:10.5px;color:var(--ink-3);text-align:center}
+  .rv-photo{display:block;width:100%;max-width:280px;margin-top:7px;padding:0;border:0;background:none;border-radius:12px;overflow:hidden}
+  .rv-photo img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+  .pi-photo{display:block;margin:8px 0 0;padding:0;border:0;background:none}
+  .pi-photo img{display:block;width:100%;max-width:260px;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+  .lightbox{position:fixed;inset:0;z-index:2300;background:rgba(6,10,7,.9);display:flex;align-items:center;justify-content:center;padding:14px}
+  .lightbox[hidden]{display:none}
+  .lightbox img{max-width:100%;max-height:86vh;border-radius:14px;box-shadow:0 22px 50px -22px rgba(0,0,0,.95)}
+  .lightbox-close{
+    position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:40px;height:40px;
+    border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:17px;display:grid;place-items:center;
+  }
+  .admin-rv{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+  .admin-rv p{margin:3px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.4;word-break:break-word}
+  .admin-rv .rv-top{margin-bottom:2px}
+  .admin-rv .admin-actions{margin-top:8px}
+
   @media (prefers-reduced-motion:reduce){
     *{transition-duration:.01ms !important;animation-duration:.01ms !important}
     html{scroll-behavior:auto}
@@ -713,6 +747,11 @@
   </div>
 </div>
 
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="사진 닫기">✕</button>
+  <img id="lightboxImg" alt="리뷰 사진 크게 보기">
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="window.__leafletFailed=true"></script>
@@ -726,6 +765,11 @@
   var SUPABASE_URL = 'https://znvjpsckjktmlindnajf.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_x_MQ9SHxyEGaVok9etpr9Q_zIpbhWem';
   var CANONICAL_URL = 'https://lns9993-sudo.github.io/Namusiki/gimbap-map/';
+  var PHOTO_BUCKET = 'gimbap-photos';
+  var PHOTO_PUBLIC = SUPABASE_URL + '/storage/v1/object/public/' + PHOTO_BUCKET + '/';
+  var PHOTO_MAX_EDGE = 1000;          /* 긴 변 1000px 로 줄입니다 */
+  var PHOTO_TARGET = 150 * 1024;      /* 150KB 넘으면 품질을 한 번 더 낮춥니다 */
+  var PHOTO_MAX_SOURCE = 12 * 1024 * 1024;
   var NICK_KEY = 'gimbapmap.nickname.v1';
   var VOTER_KEY = 'gimbapmap.voter.v1';
 
@@ -833,7 +877,10 @@
     adminPin: document.getElementById('adminPin'),
     adminError: document.getElementById('adminError'),
     adminStatus: document.getElementById('adminStatus'),
-    adminList: document.getElementById('adminList')
+    adminList: document.getElementById('adminList'),
+    lightbox: document.getElementById('lightbox'),
+    lightboxImg: document.getElementById('lightboxImg'),
+    lightboxClose: document.getElementById('lightboxClose')
   };
 
   /* ================================================================
@@ -925,6 +972,97 @@
     return /^https?:\/\//i.test(s) ? s : '';
   }
 
+  /* 우리 사진 버킷의 공개 URL 만 그림으로 씁니다 (바깥 주소는 그리지 않음) */
+  function photoUrl(u){
+    var s = String(u || '');
+    return s.indexOf(PHOTO_PUBLIC) === 0 && s.length > PHOTO_PUBLIC.length ? s : '';
+  }
+
+  /* 고른 사진을 canvas 로 긴 변 1000px · JPEG 로 줄입니다 */
+  function readAndCompressPhoto(file, done, fail){
+    if (!file || !/^image\//i.test(file.type || '')) { fail('사진 파일만 올릴 수 있어요.'); return; }
+    if (file.size > PHOTO_MAX_SOURCE) { fail('사진이 너무 커요. 12MB 이하 사진을 골라 주세요.'); return; }
+    var objectUrl = URL.createObjectURL(file);
+    var img = new Image();
+    function finish(blob){
+      if (!blob) { fail('사진을 준비하지 못했어요. 다른 사진으로 해 보세요.'); return; }
+      done(blob);
+    }
+    img.onload = function(){
+      try {
+        var w = img.naturalWidth || img.width || 0;
+        var h = img.naturalHeight || img.height || 0;
+        var scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(w || 1, h || 1));
+        var cw = Math.max(1, Math.round((w || 1) * scale));
+        var ch = Math.max(1, Math.round((h || 1) * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        canvas.toBlob(function(blob){
+          URL.revokeObjectURL(objectUrl);
+          if (blob && blob.size > PHOTO_TARGET) {
+            canvas.toBlob(function(smaller){ finish(smaller || blob); }, 'image/jpeg', 0.62);
+            return;
+          }
+          finish(blob);
+        }, 'image/jpeg', 0.8);
+      } catch (e) {
+        URL.revokeObjectURL(objectUrl);
+        fail('이 사진은 브라우저에서 줄일 수 없어요. 다른 사진을 골라 주세요.');
+      }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(objectUrl);
+      fail('사진을 읽지 못했어요. 다른 사진으로 해 보세요.');
+    };
+    img.src = objectUrl;
+  }
+
+  /* Storage 업로드 → 공개 URL 반환. 경로는 '{가게}/{기기}-{시각}.jpg' */
+  function uploadReviewPhoto(shopId, blob){
+    var path = shopId + '/' + state.voterId + '-' + Date.now() + '.jpg';
+    return fetch(SUPABASE_URL + '/storage/v1/object/' + PHOTO_BUCKET + '/' + path, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'image/jpeg',
+        'cache-control': 'max-age=31536000'
+      },
+      body: blob
+    }).then(function(res){
+      if (res.ok) return PHOTO_PUBLIC + path;
+      return res.text().then(function(t){
+        var msg = t;
+        try { var j = JSON.parse(t); msg = j.message || j.error || t; } catch (e) {}
+        var err = new Error(String(msg || ('HTTP ' + res.status)).slice(0, 140));
+        err.photoFailed = true;
+        throw err;
+      });
+    }, function(){
+      var err = new Error('네트워크 연결을 확인해 주세요.');
+      err.photoFailed = true;
+      throw err;
+    });
+  }
+
+  function openLightbox(url){
+    var src = photoUrl(url);
+    if (!src || !els.lightbox) return;
+    els.lightboxImg.src = src;
+    els.lightbox.hidden = false;
+  }
+
+  function closeLightbox(){
+    if (!els.lightbox) return;
+    els.lightbox.hidden = true;
+    els.lightboxImg.removeAttribute('src');
+  }
+
   function isMobile(){ return window.matchMedia('(max-width: 799px)').matches; }
 
   function isInAppBrowser(){
@@ -1014,7 +1152,7 @@
     state.loading = true;
     renderAll();
     var shopsReq = api('shops?select=id,name,area,address,hours,phone,naver_id,lat,lng,submitted_by,created_at&status=eq.approved&order=created_at.asc');
-    var reviewsReq = api('reviews?select=shop_id,voter_id,nickname,rating,rice_ratio,menu,comment,updated_at&order=updated_at.desc');
+    var reviewsReq = api('reviews?select=shop_id,voter_id,nickname,rating,rice_ratio,menu,comment,photo_url,updated_at&order=updated_at.desc');
     return Promise.all([shopsReq, reviewsReq]).then(function(res){
       state.shops = (res[0] || []).map(decorate);
       state.reviews = res[1] || [];
@@ -1321,6 +1459,15 @@
     row.appendChild(top);
     if (r.menu) row.appendChild(el('p', { 'class': 'rv-menu' }, [el('b', { text: '추천' }), r.menu]));
     if (r.comment) row.appendChild(el('p', { 'class': 'rv-text', text: r.comment }));
+    var ph = photoUrl(r.photo_url);
+    if (ph) {
+      var pbtn = el('button', {
+        'class': 'rv-photo', type: 'button', dataset: { role: 'photo' },
+        attrs: { 'aria-label': (r.nickname || '리뷰') + '님 김밥 사진 크게 보기' }
+      });
+      pbtn.appendChild(el('img', { src: ph, alt: (r.nickname || '리뷰') + '님 김밥 사진', attrs: { loading: 'lazy' } }));
+      row.appendChild(pbtn);
+    }
     return row;
   }
 
@@ -1355,8 +1502,8 @@
     if (ui.drafts[shop.id]) return ui.drafts[shop.id];
     var mine = myReview(shop.id);
     var d = mine
-      ? { nickname: mine.nickname, rating: mine.rating, ratio: mine.rice_ratio, menu: mine.menu, review: mine.comment }
-      : { nickname: state.nickname || '', rating: 0, ratio: 'balance', menu: '', review: '' };
+      ? { nickname: mine.nickname, rating: mine.rating, ratio: mine.rice_ratio, menu: mine.menu, review: mine.comment, photo: null, removePhoto: false }
+      : { nickname: state.nickname || '', rating: 0, ratio: 'balance', menu: '', review: '', photo: null, removePhoto: false };
     ui.drafts[shop.id] = d;
     return d;
   }
@@ -1417,6 +1564,72 @@
     var reviewInput = el('input', { type: 'text', maxlength: '80', placeholder: '예: 계란말이가 두툼해요', autocomplete: 'off' });
     reviewInput.value = d.review || '';
     panel.appendChild(el('label', { 'class': 'field' }, [el('span', { text: '한줄평' }), reviewInput]));
+
+    /* 📸 김밥 사진 (선택, 1장) */
+    var photoBox = el('div', { 'class': 'photo-pick' });
+    var fileInput = el('input', { 'class': 'photo-input', type: 'file', accept: 'image/*', attrs: { 'aria-hidden': 'true', tabindex: '-1' } });
+    var pickBtn = el('button', { 'class': 'photo-btn', type: 'button' });
+    var photoPreview = el('div');
+    photoBox.appendChild(fileInput);
+    photoBox.appendChild(pickBtn);
+    photoBox.appendChild(photoPreview);
+
+    function paintPhoto(){
+      clear(photoPreview);
+      var savedPhoto = (!d.removePhoto && mine) ? photoUrl(mine.photo_url) : '';
+      var shown = (d.photo && d.photo.url) ? d.photo.url : savedPhoto;
+      pickBtn.textContent = shown ? '📸 다른 사진으로 바꾸기' : '📸 김밥 사진 올리기 (선택, 1장)';
+      if (!shown) {
+        if (d.removePhoto) photoPreview.appendChild(el('p', { 'class': 'photo-note', text: '사진 삭제 예정 · 저장하면 지워져요' }));
+        return;
+      }
+      var box = el('div', { 'class': 'photo-preview' });
+      box.appendChild(el('img', { src: shown, alt: '올린 김밥 사진 미리보기' }));
+      var x = el('button', { 'class': 'photo-x', type: 'button', attrs: { 'aria-label': '사진 빼기' }, text: '✕' });
+      x.addEventListener('click', function(e){
+        e.preventDefault();
+        if (d.photo) {
+          if (d.photo.url) URL.revokeObjectURL(d.photo.url);
+          d.photo = null;
+        } else {
+          d.removePhoto = true;
+        }
+        paintPhoto();
+      });
+      box.appendChild(x);
+      photoPreview.appendChild(box);
+      photoPreview.appendChild(el('p', {
+        'class': 'photo-note',
+        text: d.photo ? '저장을 누르면 사진도 함께 올라가요' : '저장된 사진이에요 · ✕ 를 누르면 지워져요'
+      }));
+    }
+
+    pickBtn.addEventListener('click', function(){
+      if (pickBtn.disabled) return;
+      try { fileInput.click(); } catch (e) {}
+    });
+    fileInput.addEventListener('change', function(){
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      pickBtn.disabled = true;
+      pickBtn.textContent = '사진 준비 중…';
+      readAndCompressPhoto(f, function(blob){
+        if (d.photo && d.photo.url) URL.revokeObjectURL(d.photo.url);
+        d.photo = { blob: blob, url: URL.createObjectURL(blob) };
+        d.removePhoto = false;
+        pickBtn.disabled = false;
+        try { fileInput.value = ''; } catch (e) {}
+        err.textContent = '';
+        paintPhoto();
+      }, function(msg){
+        pickBtn.disabled = false;
+        try { fileInput.value = ''; } catch (e) {}
+        err.textContent = msg;
+        paintPhoto();
+      });
+    });
+    paintPhoto();
+    panel.appendChild(photoBox);
 
     var err = el('p', { 'class': 'form-error', attrs: { role: 'alert' } });
     panel.appendChild(err);
@@ -1534,6 +1747,15 @@
     }
     els.placeInfo.appendChild(score);
     if (mine && mine.comment) els.placeInfo.appendChild(el('p', { 'class': 'pi-quote', text: '“' + mine.comment + '”' }));
+    var minePhoto = mine ? photoUrl(mine.photo_url) : '';
+    if (minePhoto) {
+      var mp = el('button', {
+        'class': 'pi-photo', type: 'button', dataset: { role: 'photo' },
+        attrs: { 'aria-label': '내가 올린 김밥 사진 크게 보기' }
+      });
+      mp.appendChild(el('img', { src: minePhoto, alt: '내가 올린 김밥 사진', attrs: { loading: 'lazy' } }));
+      els.placeInfo.appendChild(mp);
+    }
 
     clear(els.mapNote);
     els.mapNote.appendChild(el('b', { text: shop.name }));
@@ -1598,7 +1820,7 @@
 
     err.textContent = '';
     btn.disabled = true;
-    btn.textContent = '저장 중…';
+    btn.textContent = d.photo ? '사진 올리는 중…' : '저장 중…';
 
     var body = {
       shop_id: shopId,
@@ -1610,8 +1832,17 @@
       comment: oneLine(d.review, 80)
     };
 
-    api('reviews?on_conflict=shop_id,voter_id', {
-      method: 'POST', body: body, prefer: 'resolution=merge-duplicates,return=minimal'
+    /* 새 사진이 있으면 먼저 올리고, 없으면 지우기만 반영합니다 */
+    var photoJob;
+    if (d.photo && d.photo.blob) photoJob = uploadReviewPhoto(shopId, d.photo.blob);
+    else photoJob = Promise.resolve(d.removePhoto ? null : undefined);
+
+    photoJob.then(function(url){
+      if (url !== undefined) body.photo_url = url;
+      btn.textContent = '저장 중…';
+      return api('reviews?on_conflict=shop_id,voter_id', {
+        method: 'POST', body: body, prefer: 'resolution=merge-duplicates,return=minimal'
+      });
     }).then(function(){
       state.nickname = nickname;
       savePrefs();
@@ -1619,6 +1850,7 @@
     }).then(function(){
       btn.disabled = false;
       btn.textContent = saveLabel;
+      if (d.photo && d.photo.url) URL.revokeObjectURL(d.photo.url);
       delete ui.drafts[shopId];
       ui.formOpen = null;
       ui.showReviews[shopId] = true;
@@ -1630,16 +1862,20 @@
     }).catch(function(e){
       btn.disabled = false;
       btn.textContent = saveLabel;
-      err.textContent = '저장하지 못했어요. ' + (e && e.message ? e.message : '잠시 뒤 다시 시도해 주세요.');
+      err.textContent = (e && e.photoFailed)
+        ? ('사진을 올리지 못했어요. ' + (e.message || '잠시 뒤 다시 시도해 주세요.'))
+        : ('저장하지 못했어요. ' + (e && e.message ? e.message : '잠시 뒤 다시 시도해 주세요.'));
     });
   }
 
   function deleteReview(shopId){
-    if (!myReview(shopId)) return;
+    var mine = myReview(shopId);
+    if (!mine) return;
     if (state.offline) { toast('공용 서버에 연결되지 않아 지울 수 없어요'); return; }
-    api('reviews?shop_id=eq.' + encodeURIComponent(shopId) + '&voter_id=eq.' + encodeURIComponent(state.voterId), {
-      method: 'DELETE', prefer: 'return=minimal'
-    }).then(function(){
+    api('rpc/delete_my_review', {
+      method: 'POST', body: { target_review_id: mine.id, p_voter: state.voterId }
+    }).then(function(res){
+      if (!res || res.ok === false) throw new Error('내 기록을 찾지 못했어요');
       delete ui.drafts[shopId];
       ui.formOpen = null;
       return loadData();
@@ -2125,6 +2361,93 @@
     });
   }
 
+  function adminReviewCard(r){
+    var shop = findShop(r.shop_id);
+    var card = el('div', { 'class': 'admin-rv' });
+    var top = el('div', { 'class': 'rv-top' }, [
+      el('span', { 'class': 'rv-name', text: r.nickname || '익명' }),
+      el('span', { 'class': 'rv-stars', text: starsText(r.rating) })
+    ]);
+    var date = fmtDate(r.updated_at);
+    if (date) top.appendChild(el('span', { 'class': 'rv-date', text: date }));
+    card.appendChild(top);
+    card.appendChild(el('p', {
+      text: (shop ? shop.name : r.shop_id) + (r.comment ? ' · ' + r.comment : '')
+    }));
+
+    var ph = photoUrl(r.photo_url);
+    if (ph) {
+      var pb = el('button', {
+        'class': 'rv-photo', type: 'button', dataset: { role: 'photo' },
+        attrs: { 'aria-label': '리뷰 사진 크게 보기' }
+      });
+      pb.appendChild(el('img', { src: ph, alt: '리뷰 사진', attrs: { loading: 'lazy' } }));
+      card.appendChild(pb);
+    }
+
+    var acts = el('div', { 'class': 'admin-actions' });
+    if (ph) {
+      var clr = el('button', { 'class': 'edit-btn', type: 'button', text: '🗑️ 사진 지우기' });
+      clr.addEventListener('click', function(){ adminClearReviewPhoto(r.id, r.nickname || ''); });
+      acts.appendChild(clr);
+    }
+    var del = el('button', { 'class': 'del-btn', type: 'button', text: '🗑️ 리뷰 삭제' });
+    del.addEventListener('click', function(){ adminDeleteReview(r.id, r.nickname || ''); });
+    acts.appendChild(del);
+    card.appendChild(acts);
+    return card;
+  }
+
+  function adminClearReviewPhoto(reviewId, who){
+    if (!state.admin.pin || state.admin.busy) return;
+    if (!confirm((who ? who + '님의 ' : '리뷰 ') + '사진을 지울까요?\n사진만 지우고 별점·한줄평은 남겨요.')) return;
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    api('rpc/admin_clear_review_photo', {
+      method: 'POST', body: { pin: state.admin.pin, target_review_id: reviewId }
+    }).then(function(){
+      return api('rpc/admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = '사진을 지웠어요';
+      renderAdmin();
+      toast('사진 삭제 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      state.admin.notice = '사진을 지우지 못했어요: ' + (e && e.message ? e.message : '');
+      renderAdmin();
+    });
+  }
+
+  function adminDeleteReview(reviewId, who){
+    if (!state.admin.pin || state.admin.busy) return;
+    if (!confirm((who ? who + '님의 ' : '') + '리뷰를 지울까요?\n별점·한줄평·사진이 함께 사라지고 되돌릴 수 없어요.')) return;
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    api('rpc/admin_delete_review', {
+      method: 'POST', body: { pin: state.admin.pin, target_review_id: reviewId }
+    }).then(function(){
+      return api('rpc/admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = '리뷰를 지웠어요';
+      renderAdmin();
+      toast('리뷰 삭제 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      state.admin.notice = '리뷰를 지우지 못했어요: ' + (e && e.message ? e.message : '');
+      renderAdmin();
+    });
+  }
+
   function renderAdmin(){
     var authed = !!state.admin.pin;
     els.adminLogin.hidden = authed;
@@ -2154,6 +2477,16 @@
       els.adminList.appendChild(el('p', { 'class': 'rv-note', text: '등록된 가게가 없어요.' }));
     } else {
       approved.forEach(function(r){ els.adminList.appendChild(adminCard(r, false)); });
+    }
+
+    var rvs = state.reviews || [];
+    var withPhoto = rvs.filter(function(r){ return photoUrl(r.photo_url); }).length;
+    var recent = rvs.slice(0, 20);
+    els.adminList.appendChild(el('p', { 'class': 'admin-sub', text: '📸 리뷰 관리 · 사진 ' + withPhoto + '장 / 최근 ' + recent.length + '개' }));
+    if (!recent.length) {
+      els.adminList.appendChild(el('p', { 'class': 'rv-note', text: '아직 등록된 리뷰가 없어요.' }));
+    } else {
+      recent.forEach(function(r){ els.adminList.appendChild(adminReviewCard(r)); });
     }
   }
 
@@ -2325,7 +2658,13 @@
       }
 
       if (role === 'delete-review') {
-        if (confirm('내 기록을 지울까요?')) deleteReview(roleEl.dataset.shop || id);
+        if (confirm('내 기록을 지울까요? 사진도 함께 지워져요.')) deleteReview(roleEl.dataset.shop || id);
+        return;
+      }
+
+      if (role === 'photo') {
+        var im = roleEl.querySelector('img');
+        if (im) openLightbox(im.getAttribute('src'));
         return;
       }
     }
@@ -2344,6 +2683,23 @@
   document.getElementById('pickBtn2').addEventListener('click', startPinPick);
   document.getElementById('retryBtn').addEventListener('click', function(){ loadData(); });
   document.getElementById('openAdmin').addEventListener('click', openAdmin);
+
+  /* 사진 크게 보기 */
+  if (els.lightbox) {
+    els.lightbox.addEventListener('click', function(e){
+      if (e.target === els.lightbox || e.target === els.lightboxClose) closeLightbox();
+    });
+    els.lightboxImg.addEventListener('click', function(e){ e.stopPropagation(); });
+  }
+  [els.placeInfo, els.adminList].forEach(function(host){
+    if (!host) return;
+    host.addEventListener('click', function(e){
+      var b = e.target.closest('[data-role="photo"]');
+      if (!b) return;
+      var im = b.querySelector('img');
+      if (im) openLightbox(im.getAttribute('src'));
+    });
+  });
 
   /* ================================================================
      홈 화면에 추가 (안드로이드 1클릭 / 아이폰 안내)
@@ -2431,7 +2787,8 @@
 
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape') {
-      if (installTip && !installTip.hidden) installTip.hidden = true;
+      if (els.lightbox && !els.lightbox.hidden) closeLightbox();
+      else if (installTip && !installTip.hidden) installTip.hidden = true;
       else if (els.adminSheet.classList.contains('open')) closeAdmin();
       else if (els.sheet.classList.contains('open')) closeSheet();
       else if (ui.pinForNew) stopPinPick();

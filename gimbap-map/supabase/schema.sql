@@ -33,6 +33,9 @@ create table if not exists public.reviews (
 );
 create index if not exists reviews_shop_idx on public.reviews (shop_id);
 
+-- 리뷰 사진 1장 (Supabase Storage 'gimbap-photos' 버킷의 공개 URL)
+alter table public.reviews add column if not exists photo_url text;
+
 -- 관리자 PIN 해시 보관용. RLS 켜고 정책을 하나도 만들지 않아 anon 은 읽을 수 없습니다.
 create table if not exists public.admin_config (
   id         text primary key default 'main',
@@ -200,6 +203,95 @@ begin
   values ('main', extensions.crypt(pin, extensions.gen_salt('bf', 11)));
   return json_build_object('ok', true);
 end $$;
+
+/* ---------------- 리뷰 사진 저장소 (Storage) ---------------- */
+-- 공개 버킷: 누구나 읽고, 승인된 가게 폴더에만 2MB 이하 사진을 올릴 수 있습니다.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('gimbap-photos', 'gimbap-photos', true, 2097152, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set
+  public = true, file_size_limit = 2097152,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+-- 경로는 '{가게 id}/{기기 id}-{시각}.jpg' 두 칸만 허용하고, 첫 칸은 승인된 가게여야 합니다.
+-- (정책 안에서 shops 를 직접 조회하면 이름이 모호해지므로 함수로 뺐습니다)
+create or replace function public.gimbap_photo_path_ok(p_name text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select array_length(string_to_array(p_name, '/'), 1) = 2
+     and length(p_name) <= 200
+     and exists (select 1 from public.shops s where s.id = split_part(p_name, '/', 1) and s.status = 'approved');
+$$;
+grant execute on function public.gimbap_photo_path_ok(text) to anon, authenticated;
+
+drop policy if exists gimbap_photos_read on storage.objects;
+create policy gimbap_photos_read on storage.objects
+  for select using (bucket_id = 'gimbap-photos');
+
+drop policy if exists gimbap_photos_insert on storage.objects;
+create policy gimbap_photos_insert on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'gimbap-photos' and public.gimbap_photo_path_ok(name));
+
+-- 사진 지우기는 anon 에게 열지 않습니다. 관리자 함수와 '내 기록 지우기' 함수만 storage 행을 지웁니다.
+-- (storage.protect_delete 트리거가 직접 삭제를 막으므로 함수 안에서만 허용 플래그를 켭니다)
+create or replace function public.admin_clear_review_photo(pin text, target_review_id bigint)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare v_shop text; v_voter text; v_photo text;
+begin
+  if not public.admin_ok(pin) then raise exception 'invalid_pin' using errcode = '28000'; end if;
+  select shop_id, voter_id, photo_url into v_shop, v_voter, v_photo
+    from public.reviews where id = target_review_id;
+  if v_shop is null then raise exception 'not_found'; end if;
+  update public.reviews set photo_url = null where id = target_review_id;
+  if length(coalesce(v_voter, '')) >= 8 then
+    perform set_config('storage.allow_delete_query', 'true', true);
+    delete from storage.objects
+     where bucket_id = 'gimbap-photos'
+       and split_part(name, '/', 1) = v_shop
+       and split_part(name, '/', 2) like v_voter || '-%';
+  end if;
+  return json_build_object('ok', true, 'id', target_review_id, 'had_photo', coalesce(v_photo, '') <> '');
+end $$;
+
+create or replace function public.admin_delete_review(pin text, target_review_id bigint)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare v_shop text; v_voter text;
+begin
+  if not public.admin_ok(pin) then raise exception 'invalid_pin' using errcode = '28000'; end if;
+  select shop_id, voter_id into v_shop, v_voter from public.reviews where id = target_review_id;
+  if v_shop is null then raise exception 'not_found'; end if;
+  delete from public.reviews where id = target_review_id;
+  if length(coalesce(v_voter, '')) >= 8 then
+    perform set_config('storage.allow_delete_query', 'true', true);
+    delete from storage.objects
+     where bucket_id = 'gimbap-photos'
+       and split_part(name, '/', 1) = v_shop
+       and split_part(name, '/', 2) like v_voter || '-%';
+  end if;
+  return json_build_object('ok', true, 'id', target_review_id);
+end $$;
+
+-- '내 기록 지우기': 리뷰와 사진을 함께 지웁니다 (기기 id 가 맞을 때만).
+create or replace function public.delete_my_review(target_review_id bigint, p_voter text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare v_shop text; v_voter text;
+begin
+  select shop_id, voter_id into v_shop, v_voter from public.reviews
+   where id = target_review_id and voter_id = coalesce(p_voter, '');
+  if v_shop is null then return json_build_object('ok', false); end if;
+  delete from public.reviews where id = target_review_id and voter_id = v_voter;
+  if length(coalesce(v_voter, '')) >= 8 then
+    perform set_config('storage.allow_delete_query', 'true', true);
+    delete from storage.objects
+     where bucket_id = 'gimbap-photos'
+       and split_part(name, '/', 1) = v_shop
+       and split_part(name, '/', 2) like v_voter || '-%';
+  end if;
+  return json_build_object('ok', true, 'id', target_review_id);
+end $$;
+
+grant execute on function public.admin_clear_review_photo(text, bigint) to anon, authenticated;
+grant execute on function public.admin_delete_review(text, bigint)     to anon, authenticated;
+grant execute on function public.delete_my_review(bigint, text)        to anon, authenticated;
 
 grant execute on function public.admin_list_pending(text)         to anon, authenticated;
 grant execute on function public.admin_set_shop_status(text,text,text) to anon, authenticated;

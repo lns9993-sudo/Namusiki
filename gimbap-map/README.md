@@ -6,6 +6,7 @@
 - 기본으로 우장산(강서구) 김밥집 3곳(원조김밥 우장산점 · 우월김밥 · 뚱채김밥 우장산역점)이 올라가 있고, 어느 지역이든 새 김밥집을 신청·추가할 수 있음
 - 지도는 등록된 집들에 맞춰 자동으로 범위를 잡음(`fitBounds`, 최대 17줌) — 전국 어디든 추가되면 그쪽으로 넓어짐
 - 가게마다 **별점 · 밥/속재료 비율 · 추천 메뉴 · 한줄평**을 남길 수 있음 (**공용 서버**에 모여서 모두에게 보임)
+- **김밥 사진 1장**(선택): 올리면 브라우저에서 긴 변 1000px·JPEG로 줄여 Supabase Storage에 올리고, 목록·가게 정보에 둥근 썸네일로 보이며 눌으면 크게 보기(라이트박스)
 - **네이버 지도 앱 바로 열기** (모바일 사파리/크롬에서 유니버설 링크로 앱 전환)
 - **링크 공유** 버튼으로 카톡 등에 바로 공유 (Open Graph 미리보기 포함)
 - 새 김밥집 신청 + 전국 지도 장소 검색(OpenStreetMap, 한국 한정) + 승인 후 공개
@@ -35,8 +36,9 @@
 | 테이블 | 용도 |
 | --- | --- |
 | `shops` | 김밥집. `status` = `approved` / `pending` / `rejected` |
-| `reviews` | 별점·밥 비율·추천 메뉴·한줄평. `unique(shop_id, voter_id)` = **기기당 한 표** |
+| `reviews` | 별점·밥 비율·추천 메뉴·한줄평·**사진 주소(`photo_url`)**. `unique(shop_id, voter_id)` = **기기당 한 표** |
 | `admin_config` | 관리자 PIN 해시(bcrypt). RLS 정책이 없어 앱에서는 읽을 수 없음 |
+| Storage `gimbap-photos` | 리뷰 사진(공개 버킷·2MB·jpeg/png/webp). 경로는 `{가게 id}/{기기 id}-{시각}.jpg` |
 
 - 브라우저에는 내 **닉네임**과 **기기 ID**(`gimbapmap.voter.v1`)만 저장됩니다.
 - 새로 신청한 집은 `pending` 으로 저장되고, **관리자가 승인해야** 지도에 공개됩니다.
@@ -49,8 +51,9 @@
 
 - **승인 대기**: ✅ 승인 / ❌ 거절 / ✏️ 수정
 - **등록된 가게**: ✏️ 수정(이름·동네·주소·영업시간·전화·위치) / 🗑️ 삭제(리뷰까지 함께 삭제, 되돌릴 수 없음)
+- **📸 리뷰 관리**: 최근 리뷰 20개와 올라온 사진을 보고 **🗑️ 사진 지우기** / **🗑️ 리뷰 삭제**(사진 파일까지 같이 삭제)
 
-수정·삭제·승인은 PIN 을 검증하는 `SECURITY DEFINER` RPC(`admin_update_shop` · `admin_delete_shop` · `admin_set_shop_status`)로 처리하고, 끝나면 지도·목록을 바로 다시 불러옵니다.
+수정·삭제·승인은 PIN 을 검증하는 `SECURITY DEFINER` RPC(`admin_update_shop` · `admin_delete_shop` · `admin_set_shop_status` · `admin_clear_review_photo` · `admin_delete_review`)로 처리하고, 끝나면 지도·목록을 바로 다시 불러옵니다.
 PIN 은 이 저장소에 두지 않습니다(공개 저장소라 PIN 을 적으면 누구나 관리자가 됩니다). 잊으면 Supabase SQL Editor 에서
 `update public.admin_config set pin_hash = extensions.crypt('새 PIN', extensions.gen_salt('bf'));` 로 바꾸면 됩니다.
 
