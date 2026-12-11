@@ -1,4 +1,4 @@
-# 🛒 트레이더스 할인마
+# 🛒 트더스모아
 
 **https://lns9993-sudo.github.io/Namusiki/traders-discount/**
 

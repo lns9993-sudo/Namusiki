@@ -3,7 +3,7 @@
 공개 웹 도구 모음입니다. GitHub Pages로 서빙됩니다.
 
 - 🍙 [김밥 도장깨기 지도](./gimbap-map/) — <https://lns9993-sudo.github.io/Namusiki/gimbap-map/>
-- 🛒 [트레이더스 할인마](./traders-discount/) — <https://lns9993-sudo.github.io/Namusiki/traders-discount/>
+- 🛒 [트더스모아](./traders-discount/) — <https://lns9993-sudo.github.io/Namusiki/traders-discount/>
 - 첫 화면: <https://lns9993-sudo.github.io/Namusiki/>
 
 ## 구성
