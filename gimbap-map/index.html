@@ -1975,10 +1975,10 @@
       box.appendChild(wrap);
     });
     var grid = el('div', { 'class': 'edit-grid' });
-    [['lat', '위도'], ['lng', '경도']].forEach(function(a){
+    [['lat', '위도', '예: 37.54777'], ['lng', '경도', '예: 127.11944']].forEach(function(a){
       var wrap = el('label', { 'class': 'form-field' });
       wrap.appendChild(el('span', { text: a[1] }));
-      var input = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', id: 'adminEdit_' + a[0], placeholder: '예: 37.54777' });
+      var input = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', id: 'adminEdit_' + a[0], placeholder: a[2] });
       input.value = f[a[0]] || '';
       wrap.appendChild(input);
       grid.appendChild(wrap);
