@@ -1031,7 +1031,7 @@
         'apikey': SUPABASE_KEY,
         'Authorization': 'Bearer ' + SUPABASE_KEY,
         'Content-Type': 'image/jpeg',
-        'cache-control': 'max-age=31536000'
+        'cache-control': 'max-age=60'
       },
       body: blob
     }).then(function(res){
