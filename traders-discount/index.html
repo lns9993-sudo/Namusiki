@@ -1138,8 +1138,8 @@
             '지난 상품은 <b>지금 정가</b>로 표시되고 <b>현재 행사 아님</b> 배지가 붙어요.';
         note.innerHTML += ' <span class="alias-hint">영문 브랜드는 한글 발음으로도 찾아져요.</span>';
         if(lastMatch.related > 0){
-          note.innerHTML += ' <span class="alias-hint">‘' + esc(state.q.trim()) +
-            '’와 비슷한 말·카테고리로 찾은 <b>' + lastMatch.related + '개</b>도 함께 있어요.</span>';
+          note.innerHTML += ' <span class="alias-hint">비슷한 말·카테고리로 찾은 상품 <b>' +
+            lastMatch.related + '개</b>도 함께 있어요.</span>';
         }
         note.hidden = false;
       }else if(state.tab === 'past'){
