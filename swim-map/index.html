@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#062A45">
+<title>🏊 자유수영 후기 지도</title>
+<meta name="description" content="전국 자유수영 수영장의 25m·50m 레인, 자유수영 시간·입장료·쉬는 시간·레인 팻말까지 한눈에. 수질·혼잡도·매너를 한 사람 한 표로 남기고 네이버 지도 앱에서 바로 길찾기!">
+<link rel="canonical" href="https://lns9993-sudo.github.io/Namusiki/swim-map/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="자유수영 지도">
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="자유수영 후기 지도">
+<meta property="og:title" content="🏊 자유수영 후기 지도">
+<meta property="og:description" content="25m·50m 레인, 자유수영 시간·입장료·쉬는 시간·레인 팻말까지. 수질·혼잡도·매너 후기를 한 표씩 남겨 보세요!">
+<meta property="og:url" content="https://lns9993-sudo.github.io/Namusiki/swim-map/">
+<meta property="og:image" content="https://lns9993-sudo.github.io/Namusiki/swim-map/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="자유수영 후기 지도 — 25m·50m 레인 수질·혼잡도·매너 후기">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🏊 자유수영 후기 지도">
+<meta name="twitter:description" content="25m·50m 레인, 자유수영 시간·입장료·쉬는 시간·레인 팻말까지. 수질·혼잡도·매너 후기를 한 표씩 남겨 보세요!">
+<meta name="twitter:image" content="https://lns9993-sudo.github.io/Namusiki/swim-map/og-image.png">
+
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#EEF8FD;
+    --surface:#FFFFFF;
+    --surface-2:#F3FBFF;
+    --deep:#062A45;
+    --deep-2:#0B3A5C;
+    --ocean:#0284C7;
+    --ocean-2:#0369A1;
+    --aqua:#22D3EE;
+    --sky:#7DD3FC;
+    --foam:#E0F7FF;
+    --ink:#0B2135;
+    --ink-2:#42607A;
+    --ink-3:#7D95A8;
+    --line:rgba(11,33,53,.12);
+    --line-2:rgba(11,33,53,.22);
+    --good:#059669;
+    --warn:#D97706;
+    --bad:#DC2626;
+    --shadow:0 14px 30px -24px rgba(6,42,69,.85);
+    --on-accent:#FFFFFF;
+    --chip:#E7F6FE;
+    --chip-ink:#075985;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#05141F;
+      --surface:#0B2231;
+      --surface-2:#0F2C3D;
+      --deep:#031019;
+      --deep-2:#062736;
+      --ocean:#38BDF8;
+      --ocean-2:#0EA5E9;
+      --aqua:#22D3EE;
+      --sky:#7DD3FC;
+      --foam:#0D3247;
+      --ink:#E8F7FF;
+      --ink-2:#A9C6D8;
+      --ink-3:#7A98AB;
+      --line:rgba(232,247,255,.12);
+      --line-2:rgba(232,247,255,.24);
+      --good:#34D399;
+      --warn:#FBBF24;
+      --bad:#F87171;
+      --shadow:0 16px 32px -22px #000;
+      --on-accent:#042231;
+      --chip:#0D3448;
+      --chip-ink:#BAE6FD;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+    font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  }
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+  input,select{font:inherit;color:inherit}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--aqua);outline-offset:2px;border-radius:8px}
+  h1,h2,h3{margin:0;font-family:'Black Han Sans','Pretendard',sans-serif;font-weight:400;letter-spacing:-.3px}
+  .page{max-width:1080px;margin:0 auto}
+
+  /* ---------- 머리판 ---------- */
+  .hero{
+    position:relative;overflow:hidden;color:#EAF9FF;
+    background:
+      radial-gradient(120% 90% at 88% -10%, rgba(34,211,238,.42), transparent 62%),
+      radial-gradient(90% 70% at 8% 0%, rgba(56,189,248,.24), transparent 60%),
+      linear-gradient(158deg,#041C2E 0%,#063A59 52%,#0284C7 100%);
+    padding:calc(18px + env(safe-area-inset-top)) 16px 54px;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 1px, transparent 1px 22px);
+    opacity:.55;
+  }
+  .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px;z-index:1}
+  .wave path{fill:var(--bg)}
+  .hero-inner{position:relative;z-index:2;max-width:1080px;margin:0 auto}
+  .hero-top{display:flex;align-items:center;gap:12px}
+  .brand{
+    flex:none;width:46px;height:46px;border-radius:15px;
+    background:linear-gradient(155deg, rgba(255,255,255,.22), rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.34);
+    display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .brand svg{width:30px;height:30px;display:block}
+  .hero-title{flex:1;min-width:0}
+  .eyebrow{margin:0 0 1px;font-size:9.5px;font-weight:800;letter-spacing:.24em;color:#8FE3FF;text-transform:uppercase}
+  .hero h1{font-size:clamp(23px,6vw,29px);line-height:1.12;color:#F4FCFF;text-shadow:0 2px 14px rgba(2,20,35,.45)}
+  .hero-sub{margin:3px 0 0;font-size:11.5px;color:#B7E9FB;letter-spacing:.01em}
+  .share-btn{
+    flex:none;display:flex;align-items:center;gap:5px;
+    padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;
+    color:#E9FAFF;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    backdrop-filter:blur(4px);
+  }
+  .share-btn:active{background:rgba(255,255,255,.26)}
+  .share-btn .share-label{display:none}
+  @media (min-width:520px){ .share-btn .share-label{display:inline} }
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .stat{
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    border-radius:14px;padding:9px 10px;min-width:0;
+  }
+  .stat b{display:block;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:21px;line-height:1.1;color:#FFFFFF}
+  .stat b small{font-size:11px;font-family:'Pretendard',sans-serif;font-weight:700;color:#9FE4FA;margin-left:1px}
+  .stat span{display:block;margin-top:2px;font-size:10.5px;color:#A9DDF1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .lane-strip{display:flex;gap:6px;margin-top:12px;align-items:flex-end;height:22px}
+  .lane-tile{
+    flex:1;height:100%;border-radius:6px 6px 3px 3px;
+    background:linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.16);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Black Han Sans',sans-serif;font-size:9.5px;color:rgba(255,255,255,.7);
+    letter-spacing:.04em;
+  }
+  .lane-tile:nth-child(3n){background:linear-gradient(180deg, rgba(34,211,238,.34), rgba(34,211,238,.08))}
+
+  .inapp{
+    margin:12px 14px 0;padding:9px 11px;border-radius:12px;
+    background:var(--chip);color:var(--chip-ink);font-size:11.5px;line-height:1.5;
+  }
+  .inapp b{font-weight:800}
+  .offline-bar{
+    margin:12px 14px 0;padding:10px 12px;border-radius:12px;
+    background:rgba(220,38,38,.1);color:#B91C1C;font-size:11.5px;line-height:1.5;
+    display:flex;align-items:center;gap:10px;
+  }
+  @media (prefers-color-scheme: dark){ .offline-bar{color:#FCA5A5} }
+  .offline-bar span{flex:1}
+  .offline-bar button{flex:none;font-size:11px;font-weight:800;background:#DC2626;color:#fff;border-radius:999px;padding:6px 11px}
+
+  /* ---------- 배치 ---------- */
+  .layout{display:grid;gap:16px;padding:14px 14px 0}
+  .col-map{order:-1}
+  @media (min-width:860px){
+    .layout{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:22px;align-items:start;padding:18px 22px 0}
+    .col-map{order:0;position:sticky;top:14px}
+    #map{height:360px}
+    .hero{border-radius:0 0 34px 34px;padding-left:22px;padding-right:22px}
+    .inapp,.offline-bar{margin-left:22px;margin-right:22px}
+  }
+
+  /* ---------- 지도 ---------- */
+  .mapwrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface-2)}
+  #map{height:300px;width:100%;z-index:1}
+  .mapwrap.picking #map{cursor:crosshair}
+  .map-banner{
+    position:absolute;left:10px;right:10px;top:10px;z-index:500;
+    display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
+    background:rgba(6,42,69,.92);color:#EAF9FF;font-size:12px;line-height:1.35;
+    box-shadow:0 10px 22px -14px rgba(0,0,0,.7);
+  }
+  .map-banner span{flex:1}
+  .map-banner button{flex:none;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700}
+  .map-failed{display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:center;padding:24px 18px;font-size:12px;color:var(--ink-2)}
+  .map-failed b{font-family:'Black Han Sans',sans-serif;font-size:15px;color:var(--ink)}
+  .map-failed a{font-size:12px;font-weight:700;color:var(--ocean)}
+  .mapnote{margin:7px 3px 0;font-size:11px;color:var(--ink-3);line-height:1.45}
+  .mapnote b{color:var(--ink-2);font-weight:700}
+
+  .swim-icon{background:none;border:0}
+  .swim-icon .pin{
+    width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(160deg,#0EA5E9,#0369A1);
+    border:3px solid #ECFBFF;
+    box-shadow:0 8px 16px -8px rgba(3,42,69,.9);
+    display:grid;place-items:center;color:#fff;
+    font-family:'Black Han Sans',sans-serif;font-size:13px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  @media (prefers-color-scheme: dark){ .swim-icon .pin{border-color:#0B2231} }
+  .swim-icon .pin.is-on{background:linear-gradient(160deg,#22D3EE,#0284C7);transform:scale(1.14);box-shadow:0 0 0 5px rgba(34,211,238,.24),0 8px 16px -8px rgba(3,42,69,.9)}
+  .leaflet-container{font-family:inherit;font-size:12px;background:#DCEFF8}
+  @media (prefers-color-scheme: dark){ .leaflet-tile-pane{filter:brightness(.7) contrast(1.03) saturate(.75)} }
+  .leaflet-popup-content-wrapper{border-radius:14px}
+  .leaflet-popup-content{margin:10px 12px;line-height:1.45}
+  .leaflet-popup-content strong{display:block;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:14px}
+  .leaflet-popup-content p{margin:3px 0 5px;font-size:11.5px;color:#42607A}
+  .leaflet-popup-content a{font-size:11.5px;font-weight:800;color:#0284C7}
+  @media (prefers-color-scheme: dark){
+    .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0B2231;color:#E8F7FF}
+    .leaflet-popup-content p{color:#A9C6D8}
+    .leaflet-popup-content a{color:#7DD3FC}
+    .leaflet-control-attribution{background:rgba(3,16,25,.82) !important;color:#7A98AB}
+    .leaflet-control-attribution a{color:#A9C6D8}
+    .leaflet-bar a{background:#0B2231;color:#E8F7FF;border-bottom-color:rgba(232,247,255,.14)}
+  }
+
+  /* ---------- 선택한 수영장 카드 ---------- */
+  .place{
+    margin-top:10px;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;padding:14px;box-shadow:var(--shadow);
+  }
+  .place-empty{font-size:12.5px;color:var(--ink-3);line-height:1.6;margin:0}
+  .pi-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .lane-pill{
+    flex:none;display:inline-flex;align-items:center;gap:4px;
+    background:linear-gradient(155deg,#0EA5E9,#0369A1);color:#fff;
+    font-family:'Black Han Sans',sans-serif;font-size:12px;padding:5px 9px;border-radius:8px;
+    letter-spacing:.02em;
+  }
+  .lane-pill.big{font-size:13px;padding:6px 11px}
+  .pi-head h2{font-size:19px;line-height:1.25;flex:1;min-width:0}
+  .pi-addr{margin:6px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.45;word-break:break-word}
+  .pi-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .b{
+    display:inline-flex;align-items:center;gap:3px;max-width:100%;
+    padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:700;
+    background:var(--chip);color:var(--chip-ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .b.hot{background:rgba(217,119,6,.13);color:#B45309}
+  .b.lane{background:linear-gradient(155deg,#0EA5E9,#0369A1);color:#fff;font-family:'Black Han Sans',sans-serif;font-size:11px;letter-spacing:.02em;padding:4px 9px}
+  @media (prefers-color-scheme: dark){ .b.hot{color:#FCD34D} }
+  .pi-hours{
+    margin:10px 0 0;padding:9px 10px;border-radius:10px;background:var(--surface-2);
+    font-size:11.5px;line-height:1.55;color:var(--ink);word-break:keep-all;
+  }
+  .pi-hours b{display:block;font-size:10px;letter-spacing:.08em;color:var(--ink-3);font-weight:800;margin-bottom:2px}
+  .pi-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin:9px 0 0;font-size:11.5px;color:var(--ink-2)}
+  .pi-meta b{color:var(--ink-3);font-weight:700;margin-right:3px;font-size:10.5px}
+  .pi-meta a{font-weight:700;color:var(--ocean);text-decoration:none}
+  .pi-actions{display:flex;gap:7px;margin-top:11px}
+  .pi-actions a{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+    padding:11px 8px;border-radius:12px;font-size:12.5px;font-weight:800;text-decoration:none;
+    background:linear-gradient(155deg,#0EA5E9,#0369A1);color:#fff;
+    box-shadow:0 10px 18px -14px rgba(3,105,161,.9);
+  }
+  .pi-actions a:active{filter:brightness(.94)}
+  .pi-subs{display:flex;gap:12px;margin-top:8px;font-size:11px}
+  .pi-subs a{color:var(--ink-2);font-weight:700;text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:1px}
+  .pi-hint{margin:8px 0 0;font-size:10.5px;color:var(--ink-3);line-height:1.45}
+  .pi-score{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px;padding-top:10px;
+    border-top:1px dashed var(--line-2);font-size:11.5px;color:var(--ink-2);
+  }
+  .pi-score .big{font-family:'Black Han Sans',sans-serif;font-size:17px;color:var(--ink)}
+  .pi-score .pill{background:var(--chip);color:var(--chip-ink);font-weight:800;font-size:10px;padding:3px 7px;border-radius:999px}
+  .pi-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .pi-quote{margin:9px 0 0;font-size:12px;line-height:1.5;color:var(--ink-2);border-left:3px solid var(--aqua);padding-left:8px}
+
+  /* ---------- 목록 ---------- */
+  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 2px}
+  .chips{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;
+    background:var(--surface);border:1px solid var(--line);color:var(--ink-2);
+  }
+  .chip.on{background:var(--deep);border-color:var(--deep);color:#EAF9FF}
+  @media (prefers-color-scheme: dark){ .chip.on{background:var(--ocean);border-color:var(--ocean);color:#042231} }
+  .sortbox{flex:none;display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink-3);font-weight:700}
+  .sortbox select{
+    appearance:none;-webkit-appearance:none;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--ink-2);
+  }
+  .list-head{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .list-head h2{font-size:17px;flex:1}
+  .add-btn{
+    flex:none;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:800;
+    background:var(--chip);color:var(--chip-ink);border:1px dashed var(--line-2);
+  }
+  .list-summary{margin:6px 2px 0;font-size:11px;color:var(--ink-3)}
+  .list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+
+  .card{
+    position:relative;display:flex;background:var(--surface);border:1px solid var(--line);
+    border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .card.active{border-color:var(--ocean);box-shadow:0 0 0 1px var(--ocean), var(--shadow)}
+  .card.mine .card-rail{background:linear-gradient(180deg,rgba(34,211,238,.34),rgba(2,132,199,.16))}
+  @media (hover:hover){ .card:hover{border-color:var(--line-2)} }
+  .card-rail{
+    flex:none;width:42px;background:linear-gradient(180deg,rgba(2,132,199,.07),rgba(34,211,238,.13));
+    border-right:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;
+  }
+  .rail-no{font-family:'Black Han Sans',sans-serif;font-size:16px;color:var(--ocean-2);line-height:1}
+  .rail-line{flex:1;width:2px;border-radius:2px;background:repeating-linear-gradient(180deg,var(--aqua) 0 5px,transparent 5px 10px);opacity:.45;max-height:52px}
+  .rail-mine{font-size:9px;font-weight:800;color:var(--ocean-2);writing-mode:vertical-rl;letter-spacing:.1em}
+  .card-body{flex:1;min-width:0;padding:12px 12px 11px}
+  .card-head{display:flex;align-items:flex-start;gap:8px}
+  .card-head h3{font-size:15.5px;line-height:1.3;flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rating{flex:none;display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+  .rating .star{color:#F59E0B;font-size:12px}
+  .rating b{font-size:13px;color:var(--ink)}
+  .rating .cnt{font-size:10px;color:var(--ink-3)}
+  .rating.none{font-size:10px;color:var(--ink-3)}
+  .card-sub{margin:3px 0 0;font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .card-hours{margin:7px 0 0;font-size:11px;line-height:1.45;color:var(--ink-2);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-hours b{color:var(--ink-3);font-size:9.5px;letter-spacing:.06em;font-weight:800;margin-right:3px}
+  .card-foot{display:flex;gap:5px;margin-top:9px}
+  .mini{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:3px;
+    padding:8px 4px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);
+    font-size:11px;font-weight:800;color:var(--ink-2);text-decoration:none;white-space:nowrap;
+  }
+  .mini.map{background:linear-gradient(155deg,#0EA5E9,#0369A1);border-color:transparent;color:#fff}
+  .mini.act{border-color:var(--ocean);color:var(--ocean-2);background:var(--chip)}
+
+  .panel{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-2)}
+  .panel-title{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--ink-2)}
+  .rv-note{margin:0;font-size:11.5px;color:var(--ink-3);line-height:1.55}
+
+  /* ---------- 후기 ---------- */
+  .rv{padding:8px 0;border-top:1px solid var(--line)}
+  .rv:first-of-type{border-top:0}
+  .rv.mine{background:var(--chip);border-radius:10px;padding:8px 9px;margin-top:6px;border-top:0}
+  .rv-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}
+  .lv{
+    display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:6px;
+    background:var(--deep);color:#EAF9FF;font-size:9.5px;font-weight:800;letter-spacing:.01em;
+  }
+  @media (prefers-color-scheme: dark){ .lv{background:var(--ocean);color:#042231} }
+  .rv-name{font-weight:800;color:var(--ink);font-size:11px}
+  .rv-stars{color:#F59E0B;font-size:11px;letter-spacing:.5px}
+  .rv-date{margin-left:auto;color:var(--ink-3);font-size:9.5px}
+  .rv-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .rv-tags span{font-size:9.5px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:5px;padding:2px 5px}
+  .rv-text{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--ink);word-break:break-word}
+
+  .field{display:block;margin:9px 0 0}
+  .field > span{display:block;font-size:10px;font-weight:800;color:var(--ink-3);letter-spacing:.05em;margin-bottom:3px}
+  .field input,.field select{
+    width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface-2);font-size:13px;color:var(--ink);
+  }
+  .field input::placeholder{color:var(--ink-3)}
+  .pick-row{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .pick-label{flex:none;width:64px;font-size:10px;font-weight:800;color:var(--ink-3);letter-spacing:.03em}
+  .stars{display:flex;gap:1px}
+  .stars button{font-size:22px;line-height:1;color:var(--line-2);padding:0 1px}
+  .stars button.on{color:#F59E0B}
+  .pick-value{font-size:10.5px;font-weight:700;color:var(--ink-3);margin-left:2px}
+  .seg{display:flex;gap:4px;flex-wrap:wrap}
+  .seg button{
+    display:inline-flex;align-items:center;gap:3px;padding:6px 9px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface-2);font-size:11px;font-weight:700;color:var(--ink-2);
+  }
+  .seg button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#EAF9FF}
+  @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{background:var(--ocean);border-color:var(--ocean);color:#042231} }
+  .level-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:3px}
+  .level-btn{
+    text-align:left;padding:8px 8px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface-2);line-height:1.25;
+  }
+  .level-btn b{display:block;font-size:12px;color:var(--ink)}
+  .level-btn small{display:block;margin-top:2px;font-size:9px;color:var(--ink-3);line-height:1.3}
+  .level-btn[aria-pressed="true"]{border-color:var(--ocean);background:var(--chip)}
+  .level-btn[aria-pressed="true"] b{color:var(--chip-ink)}
+  .form-error{min-height:14px;margin:6px 0 0;font-size:11px;color:var(--bad);line-height:1.4}
+  .save-btn{
+    width:100%;margin-top:8px;padding:12px;border-radius:12px;
+    background:linear-gradient(155deg,#0EA5E9,#0369A1);color:#fff;
+    font-family:'Black Han Sans',sans-serif;font-size:15px;letter-spacing:.02em;
+    box-shadow:0 12px 20px -16px rgba(3,105,161,.9);
+  }
+  .save-btn:disabled{opacity:.6}
+  .form-tip{margin:5px 0 0;font-size:9.5px;color:var(--ink-3);text-align:center}
+  .tool-btn{font-size:10.5px;font-weight:800;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+  .tool-btn.danger{color:var(--bad);border-color:rgba(220,38,38,.3);background:rgba(220,38,38,.06);margin-top:7px}
+
+  .list-foot{margin:14px 2px 0;font-size:10.5px;color:var(--ink-3);line-height:1.6}
+  .install-btn{
+    display:block;margin:12px auto 0;padding:9px 16px;border-radius:999px;
+    font-family:'Black Han Sans',sans-serif;font-size:12.5px;color:var(--chip-ink);
+    background:var(--chip);border:1px solid var(--line-2);
+  }
+  .admin-link{display:block;margin:10px auto 0;font-size:10.5px;color:var(--ink-3);text-decoration:underline}
+
+  /* ---------- 시트 ---------- */
+  .backdrop{position:fixed;inset:0;z-index:1500;background:rgba(3,18,30,.5);opacity:0;pointer-events:none;transition:opacity .22s}
+  .backdrop.open{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:1600;max-height:90vh;overflow-y:auto;
+    background:var(--surface);border-radius:22px 22px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(102%);transition:transform .26s ease;
+    box-shadow:0 -18px 40px -26px rgba(0,0,0,.7);
+  }
+  .sheet.open{transform:translateY(0)}
+  .sheet .grab{width:38px;height:4px;border-radius:99px;background:var(--line-2);margin:4px auto 10px}
+  .sheet h2{font-size:19px}
+  .sheet-sub{margin:4px 0 4px;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+  .sheet-actions{display:flex;gap:7px;margin-top:14px}
+  .sheet-actions button{flex:1;padding:12px;border-radius:12px;font-family:'Black Han Sans',sans-serif;font-size:14px}
+  .sheet-actions .ghost{background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+  .sheet-actions .primary{background:linear-gradient(155deg,#0EA5E9,#0369A1);color:#fff}
+  .sheet-note{margin:8px 0 0;font-size:10px;color:var(--ink-3);text-align:center;line-height:1.5}
+  @media (min-width:720px){
+    .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-46%) scale(.98);width:520px;border-radius:20px;max-height:84vh;opacity:0;transition:opacity .18s, transform .18s}
+    .sheet.open{transform:translate(-50%,-50%);opacity:1}
+  }
+
+  .search-row{display:flex;gap:6px}
+  .search-row input{flex:1;min-width:0}
+  .search-row button{flex:none;font-size:12px;font-weight:800;background:var(--deep);color:#EAF9FF;border-radius:10px;padding:0 13px}
+  @media (prefers-color-scheme: dark){ .search-row button{background:var(--ocean);color:#042231} }
+  .search-hint{margin:5px 0 0;font-size:10.5px;color:var(--ink-3);line-height:1.45;min-height:0}
+  .search-results{display:flex;flex-direction:column;gap:5px;margin-top:6px;max-height:190px;overflow-y:auto}
+  .sr-item{text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:7px 9px;line-height:1.3}
+  .sr-item b{display:block;font-size:12px;font-weight:800}
+  .sr-item small{display:block;margin-top:1px;font-size:10px;color:var(--ink-3);word-break:break-word}
+  .loc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px;font-size:11px;color:var(--ink-2)}
+  .loc-row b{font-variant-numeric:tabular-nums;color:var(--ink)}
+  .two{display:flex;gap:6px}
+  .two .field{flex:1;min-width:0}
+
+  /* 관리자 */
+  .admin-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .admin-card{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:var(--surface-2)}
+  .admin-card h3{font-size:14px;line-height:1.3}
+  .admin-card p{margin:3px 0 0;font-size:11px;color:var(--ink-2);line-height:1.4;word-break:break-word}
+  .admin-actions{display:flex;gap:5px;margin-top:8px}
+  .admin-actions button{flex:1;padding:8px;border-radius:9px;font-family:'Black Han Sans',sans-serif;font-size:12px}
+  .ok-btn{background:linear-gradient(155deg,#22D3EE,#0284C7);color:#042231}
+  .no-btn{background:rgba(220,38,38,.1);color:var(--bad)}
+  .edit-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+  .del-btn{background:rgba(220,38,38,.1);color:var(--bad)}
+  .admin-status{margin:8px 0 0;font-size:11px;color:var(--ink-2)}
+  .admin-sub{margin:14px 0 0;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--ink-3)}
+  .admin-sub:first-child{margin-top:2px}
+  .admin-edit{border:1px solid var(--ocean);border-radius:12px;padding:10px 11px;background:var(--chip)}
+  .admin-edit h3{font-size:13.5px}
+  .admin-edit .field{margin:8px 0 0}
+  .admin-edit .field > span{color:var(--ink-2)}
+  .admin-edit .field input,.admin-edit .field select{padding:8px 9px;font-size:12px;background:var(--surface)}
+  .admin-rv{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--surface-2)}
+  .admin-rv p{margin:3px 0 0;font-size:11px;color:var(--ink-2);line-height:1.4}
+  .admin-rv .admin-actions{margin-top:7px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:2100;
+    transform:translate(-50%,16px);background:var(--deep);color:#EAF9FF;
+    border:1px solid rgba(34,211,238,.45);padding:10px 16px;border-radius:999px;
+    font-family:'Black Han Sans',sans-serif;font-size:13px;opacity:0;pointer-events:none;
+    transition:opacity .22s, transform .22s;max-width:86vw;text-align:center;
+  }
+  @media (prefers-color-scheme: dark){ .toast{background:#0F2C3D;color:#E8F7FF} }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .tip-backdrop{position:fixed;inset:0;z-index:2200;background:rgba(3,18,30,.55);display:flex;align-items:center;justify-content:center;padding:22px}
+  .tip-backdrop[hidden]{display:none}
+  .tip-card{width:100%;max-width:340px;background:var(--surface);border-radius:20px;padding:20px 18px;box-shadow:0 18px 40px -24px rgba(0,0,0,.6);text-align:center}
+  .tip-card h2{font-size:18px}
+  .tip-card p{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+  .tip-card p b{color:var(--ink);font-weight:800}
+  .tip-card .tip-sub{font-size:11px;color:var(--ink-3)}
+  .tip-card button{width:100%;margin-top:16px;padding:12px;border-radius:13px;background:linear-gradient(155deg,#0EA5E9,#0369A1);color:#fff;font-family:'Black Han Sans',sans-serif;font-size:15px}
+
+  .empty{padding:22px 14px;border:1px dashed var(--line-2);border-radius:14px;text-align:center;font-size:12px;color:var(--ink-3);line-height:1.6}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @keyframes land{0%{transform:scale(.985);box-shadow:0 0 0 0 rgba(34,211,238,.5)}100%{transform:scale(1)}}
+  .card.land{animation:land .5s ease}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<noscript><p style="margin:0;padding:14px;background:#0284C7;color:#fff;font-weight:700;text-align:center">이 지도는 자바스크립트가 켜져 있어야 보여요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+<div class="page">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <span class="brand" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="7" r="3.1" fill="#BDF3FF"/>
+            <path d="M4 22c2.6 0 2.6-2 5.2-2s2.6 2 5.2 2 2.6-2 5.2-2 2.6 2 5.2 2 2.6-2 3.2-2" stroke="#BDF3FF" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M4 27c2.6 0 2.6-2 5.2-2s2.6 2 5.2 2 2.6-2 5.2-2 2.6 2 5.2 2 2.6-2 3.2-2" stroke="#7DD3FC" stroke-width="2.1" stroke-linecap="round" opacity=".75"/>
+            <path d="M9 18.5l5.5-4.5 4 4.5 5-6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="hero-title">
+          <p class="eyebrow">Free Swim Map</p>
+          <h1>자유수영 후기 지도</h1>
+          <p class="hero-sub">25m · 50m 레인 · 수질 · 혼잡도 · 매너까지</p>
+        </div>
+        <button class="share-btn" id="shareBtn" type="button" aria-label="이 지도 링크 공유하기">
+          <span aria-hidden="true">🔗</span><span class="share-label">공유</span>
+        </button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="statPools">0</b><span>등록 수영장</span></div>
+        <div class="stat"><b id="statMine">0</b><span>내가 쓴 후기</span></div>
+        <div class="stat"><b id="statLevel">—</b><span>내 수영 레벨</span></div>
+      </div>
+
+      <div class="lane-strip" aria-hidden="true">
+        <span class="lane-tile">1</span><span class="lane-tile">2</span><span class="lane-tile">3</span>
+        <span class="lane-tile">4</span><span class="lane-tile">5</span><span class="lane-tile">6</span>
+      </div>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,34 C160,58 330,10 560,22 C790,34 980,62 1200,42 C1310,32 1380,22 1440,20 L1440,60 L0,60 Z"></path>
+    </svg>
+  </header>
+
+  <p class="inapp" id="inappNote" hidden>지금은 <b>카톡·인스타 안 브라우저</b>예요. 여기서는 네이버 지도 앱이 안 열릴 수 있어요. 오른쪽 위 <b>⋯ → ‘다른 브라우저로 열기’</b>로 사파리에서 열면 앱이 바로 켜져요.</p>
+
+  <p class="offline-bar" id="offlineBar" hidden>
+    <span id="offlineMsg">공용 서버에 연결하지 못했어요.</span>
+    <button type="button" id="retryBtn">다시 시도</button>
+  </p>
+
+  <div class="layout">
+    <div class="col-list">
+      <div class="toolbar">
+        <div class="chips" id="filterChips" role="group" aria-label="레인 길이로 거르기">
+          <button class="chip on" type="button" data-filter="all">전체</button>
+          <button class="chip" type="button" data-filter="25m">25m</button>
+          <button class="chip" type="button" data-filter="50m">50m</button>
+          <button class="chip" type="button" data-filter="기타">기타</button>
+        </div>
+        <label class="sortbox"><span>정렬</span>
+          <select id="sortSel" aria-label="정렬 방식">
+            <option value="default">등록순</option>
+            <option value="rating">별점 높은 순</option>
+            <option value="count">후기 많은 순</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="list-head">
+        <h2>수영장 목록</h2>
+        <button class="add-btn" id="openAdd" type="button">+ 수영장 추가</button>
+      </div>
+      <p class="list-summary" id="listSummary">불러오는 중…</p>
+      <div class="list" id="poolList"></div>
+      <div class="list-foot">
+        <p style="margin:0">자유수영 시간·요금은 각 시설 공식 안내를 2026-12-11에 확인했어요. 휴관·특별 시간표는 바뀔 수 있으니 방문 전에 시설에 한 번 더 확인해 주세요.<br>
+        후기는 <b>모두 함께 쓰는 공용 서버</b>에 쌓여요. 한 사람(기기)당 한 수영장에 한 표!</p>
+        <button class="install-btn" id="installBtn" type="button" hidden>📲 홈 화면에 추가</button>
+        <button class="admin-link" id="openAdmin" type="button">🔒 관리자</button>
+      </div>
+    </div>
+
+    <div class="col-map">
+      <section class="mapwrap" id="mapWrap" aria-label="자유수영 수영장 지도">
+        <div id="map" role="application" aria-label="수영장 지도"></div>
+        <div class="map-banner" id="pinBanner" hidden>
+          <span>지도를 눌러 이 수영장의 위치를 찍어 주세요.</span>
+          <button type="button" id="pinCancel">취소</button>
+        </div>
+      </section>
+      <p class="mapnote" id="mapNote">🧭 <b>자유수영 지도</b> · 수영장을 고르면 핀이 그쪽으로 이동해요 · 전국 어디든 추가할 수 있어요</p>
+
+      <section class="place" id="placeInfo" aria-live="polite"></section>
+    </div>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<section class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <h2 id="sheetTitle">새 수영장 신청</h2>
+  <p class="sheet-sub">이름만 적어도 신청돼요. 관리자가 승인하면 지도에 공개됩니다.</p>
+
+  <label class="field">
+    <span>🔍 지도에서 수영장 검색 (선택)</span>
+    <div class="search-row">
+      <input id="placeQuery" type="text" maxlength="60" placeholder="예: 올림픽수영장 / 화곡로65길 62" autocomplete="off">
+      <button id="placeSearchBtn" type="button">검색</button>
+    </div>
+  </label>
+  <p class="search-hint" id="searchHint"></p>
+  <div class="search-results" id="searchResults"></div>
+
+  <label class="field">
+    <span>수영장 이름 *</span>
+    <input id="newName" type="text" maxlength="40" placeholder="예: 강서구민올림픽체육센터 수영장" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>지역·동네</span>
+    <input id="newArea" type="text" maxlength="20" placeholder="예: 강서·화곡" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>주소 (선택)</span>
+    <input id="newAddress" type="text" maxlength="70" placeholder="예: 서울 강서구 화곡로65길 62" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>자유수영 시간 (선택)</span>
+    <input id="newHours" type="text" maxlength="120" placeholder="예: 월·수·금 08:00~08:50 · 12:00~12:50" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>입장료 (선택)</span>
+    <input id="newFee" type="text" maxlength="60" placeholder="예: 성인 3,500원" autocomplete="off">
+  </label>
+  <div class="two">
+    <label class="field">
+      <span>레인 길이</span>
+      <select id="newLane">
+        <option value="25m">25m</option>
+        <option value="50m">50m</option>
+        <option value="기타">기타</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>수질 방식</span>
+      <select id="newWater">
+        <option value="일반 락스">일반 락스</option>
+        <option value="해수·인공해수">해수·인공해수</option>
+        <option value="기타">기타</option>
+      </select>
+    </label>
+  </div>
+  <label class="field">
+    <span>쉬는 시간 (선택)</span>
+    <input id="newBreak" type="text" maxlength="50" placeholder="예: 50분 수영 / 10분 휴식, 쉬는 시간 없음" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>레인 팻말 (선택)</span>
+    <input id="newSigns" type="text" maxlength="50" placeholder="예: 초/중/상 팻말 있음, 팻말 없음" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>전화 (선택)</span>
+    <input id="newPhone" type="tel" maxlength="20" placeholder="예: 02-3661-1999" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>신청자 닉네임</span>
+    <input id="newSubmitter" type="text" maxlength="20" placeholder="예: 남식" autocomplete="off">
+  </label>
+
+  <div class="loc-row" id="locRow" hidden>
+    <span>📍 위치 <b id="locValue"></b></span>
+    <button type="button" class="tool-btn" id="pickBtn">지도에서 다시 찍기</button>
+  </div>
+  <div class="loc-row" id="locRowEmpty">
+    <span>위치를 찍지 않아도 신청할 수 있어요.</span>
+    <button type="button" class="tool-btn" id="pickBtn2">📍 지도에서 위치 찍기</button>
+  </div>
+
+  <p class="form-error" id="formError" role="alert"></p>
+
+  <div class="sheet-actions">
+    <button class="ghost" id="cancelAdd" type="button">취소</button>
+    <button class="primary" id="saveAdd" type="button">신청하기</button>
+  </div>
+  <p class="sheet-note">신청한 수영장은 관리자 승인 후 모두에게 공개돼요.</p>
+</section>
+
+<section class="sheet" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <h2 id="adminTitle">🔒 관리자</h2>
+  <p class="sheet-sub">신청을 승인·거절하고, 등록된 수영장 정보도 고칠 수 있어요.</p>
+
+  <div id="adminLogin">
+    <label class="field">
+      <span>관리자 PIN</span>
+      <input id="adminPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    </label>
+    <p class="form-error" id="adminError" role="alert"></p>
+    <div class="sheet-actions">
+      <button class="ghost" id="adminCancel" type="button">닫기</button>
+      <button class="primary" id="adminLoginBtn" type="button">확인</button>
+    </div>
+  </div>
+
+  <div id="adminPanel" hidden>
+    <p class="admin-status" id="adminStatus"></p>
+    <div class="admin-list" id="adminList"></div>
+    <div class="sheet-actions">
+      <button class="ghost" id="adminRefresh" type="button">새로고침</button>
+      <button class="ghost" id="adminLogout" type="button">잠그기</button>
+      <button class="primary" id="adminClose" type="button">닫기</button>
+    </div>
+  </div>
+</section>
+
+<div class="tip-backdrop" id="installTip" hidden>
+  <div class="tip-card" role="dialog" aria-modal="true" aria-labelledby="installTipTitle">
+    <h2 id="installTipTitle">📲 홈 화면에 추가</h2>
+    <p>아이폰 사파리에서는 하단 <b>공유(⬆️)</b> 버튼 → <b>‘홈 화면에 추가’</b>를 누르면 🏊 앱처럼 바로 열려요!</p>
+    <p class="tip-sub">안드로이드 크롬은 우측 상단 <b>⋮</b> → ‘홈 화면에 추가’</p>
+    <button class="primary" id="installTipClose" type="button">알겠어요</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="window.__leafletFailed=true"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ================================================================
+     사양
+  ================================================================ */
+  var SUPABASE_URL = 'https://znvjpsckjktmlindnajf.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_x_MQ9SHxyEGaVok9etpr9Q_zIpbhWem';
+  var CANONICAL_URL = 'https://lns9993-sudo.github.io/Namusiki/swim-map/';
+  var NICK_KEY = 'swimmap.nickname.v1';
+  var VOTER_KEY = 'swimmap.voter.v1';
+
+  var LEVELS = [
+    { key: '초급', name: '초급', desc: '자유형·배영·평영 가능', emoji: '🌱' },
+    { key: '중급', name: '중급', desc: '4가지 영법 가능', emoji: '🌊' },
+    { key: '상급', name: '상급', desc: '스타트·턴·기록단축 목표', emoji: '⚡' },
+    { key: '마스터즈', name: '마스터즈', desc: '대회 준비·훈련 목적', emoji: '🏅' }
+  ];
+  var WATER_OPTS = [ { v: '매우 맑음', e: '💧' }, { v: '보통', e: '🙂' }, { v: '아쉬움', e: '😕' } ];
+  var CROWD_OPTS = [ { v: '여유', e: '🟢' }, { v: '적당', e: '🟡' }, { v: '북적임', e: '🔴' } ];
+  var MANNER_OPTS = [ { v: '매너 좋음', e: '👍' }, { v: '보통', e: '🙂' }, { v: '아쉬움', e: '👎' } ];
+
+  /* 서버에 닿지 않을 때 보여 줄 기본 목록 (읽기 전용) */
+  var FALLBACK_POOLS = [
+    { id: 'pyeonghwa', name: '평화스포웰빙 수영장', area: '서초·남부터미널', address: '서울 서초구 서초동 1451-34',
+      free_swim_hours: '월·수·금 12:00~18:00 · 화·목 06:00~21:30 · 공휴일 09:00~18:30 (일요일 휴무)',
+      fee: '성인 20,000원 · 어린이(초등) 15,000원 (1회)', phone: '02-2258-8600',
+      lane_length: '25m', water_type: '일반 락스', break_time: '정보 없음', lane_signs: '정보 없음',
+      naver_id: '', lat: 37.4828087, lng: 127.0126974 },
+    { id: 'gangseo-olympic', name: '강서구민올림픽체육센터 수영장', area: '강서·화곡', address: '서울 강서구 화곡로65길 62',
+      free_swim_hours: '월·수·금 08:00·12:00·18:00·21:00 / 화·목 08:00·12:00·18:00 (각 50분) · 토 07:00~08:50·09:50~11:40·13:00~14:50 (일요일·공휴일 휴관)',
+      fee: '성인 3,500원 (평일) · 7,000원 (토요일)', phone: '02-3661-1999',
+      lane_length: '25m', water_type: '일반 락스', break_time: '회차 사이 10분 휴식', lane_signs: '정보 없음',
+      naver_id: '', lat: 37.5597020, lng: 126.8505982 },
+    { id: 'olympic-park', name: '올림픽수영장', area: '송파·올림픽공원', address: '서울 송파구 올림픽로 424',
+      free_swim_hours: '월~금 13:00·18:00·19:00·21:00 (각 50분) · 토·일·공휴일 1부 09:00~12:50 / 2부 14:00~17:50',
+      fee: '비회원 성인 7,000원 · 초중고 6,000원 (당월 회원 1,000원 할인)', phone: '02-2180-3743',
+      lane_length: '50m', water_type: '일반 락스', break_time: '매시 50분~정각 퇴수·휴식', lane_signs: '수준별 레인 (기초·초급·중급·상급·연수)',
+      naver_id: '', lat: 37.5210190, lng: 127.1266223 }
+  ];
+
+  /* ================================================================
+     상태
+  ================================================================ */
+  var state = {
+    pools: [],
+    reviews: [],
+    loading: true,
+    offline: false,
+    nickname: '',
+    voterId: '',
+    filter: 'all',
+    sort: 'default',
+    admin: { open: false, pin: '', pending: null, busy: false, error: '', notice: '', editing: null, form: null, editError: '' },
+    draft: { lat: null, lng: null, searching: false, results: null, hint: '', error: '' }
+  };
+
+  var ui = {
+    selected: null,
+    formOpen: null,
+    showReviews: {},
+    drafts: {},
+    pinForNew: false
+  };
+
+  var map = null;
+  var markers = {};
+  var markerLayer = null;
+  var tempMarker = null;
+  var didFit = false;
+
+  var els = {
+    map: document.getElementById('map'),
+    mapWrap: document.getElementById('mapWrap'),
+    pinBanner: document.getElementById('pinBanner'),
+    mapNote: document.getElementById('mapNote'),
+    placeInfo: document.getElementById('placeInfo'),
+    list: document.getElementById('poolList'),
+    listSummary: document.getElementById('listSummary'),
+    statPools: document.getElementById('statPools'),
+    statMine: document.getElementById('statMine'),
+    statLevel: document.getElementById('statLevel'),
+    toast: document.getElementById('toast'),
+    sheet: document.getElementById('addSheet'),
+    backdrop: document.getElementById('backdrop'),
+    formError: document.getElementById('formError'),
+    newName: document.getElementById('newName'),
+    newArea: document.getElementById('newArea'),
+    newAddress: document.getElementById('newAddress'),
+    newHours: document.getElementById('newHours'),
+    newFee: document.getElementById('newFee'),
+    newLane: document.getElementById('newLane'),
+    newWater: document.getElementById('newWater'),
+    newBreak: document.getElementById('newBreak'),
+    newSigns: document.getElementById('newSigns'),
+    newPhone: document.getElementById('newPhone'),
+    newSubmitter: document.getElementById('newSubmitter'),
+    placeQuery: document.getElementById('placeQuery'),
+    placeSearchBtn: document.getElementById('placeSearchBtn'),
+    searchHint: document.getElementById('searchHint'),
+    searchResults: document.getElementById('searchResults'),
+    locRow: document.getElementById('locRow'),
+    locRowEmpty: document.getElementById('locRowEmpty'),
+    locValue: document.getElementById('locValue'),
+    offlineBar: document.getElementById('offlineBar'),
+    offlineMsg: document.getElementById('offlineMsg'),
+    retryBtn: document.getElementById('retryBtn'),
+    adminSheet: document.getElementById('adminSheet'),
+    adminLogin: document.getElementById('adminLogin'),
+    adminPanel: document.getElementById('adminPanel'),
+    adminPin: document.getElementById('adminPin'),
+    adminError: document.getElementById('adminError'),
+    adminStatus: document.getElementById('adminStatus'),
+    adminList: document.getElementById('adminList'),
+    filterChips: document.getElementById('filterChips'),
+    sortSel: document.getElementById('sortSel')
+  };
+
+  /* ================================================================
+     작은 도구 — DOM은 createElement + textContent 로만 만든다 (XSS 방지)
+  ================================================================ */
+  function el(tag, props, children){
+    var node = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function(k){
+        var v = props[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k === 'dataset') { Object.keys(v).forEach(function(d){ node.dataset[d] = v[d]; }); }
+        else if (k === 'attrs') {
+          Object.keys(v).forEach(function(a){
+            if (v[a] === null || v[a] === undefined || v[a] === false) return;
+            node.setAttribute(a, v[a] === true ? '' : v[a]);
+          });
+        }
+        else if (k === 'on') {
+          Object.keys(v).forEach(function(ev){ node.addEventListener(ev, v[ev]); });
+        }
+        else node.setAttribute(k, v);
+      });
+    }
+    if (children) {
+      children.forEach(function(c){
+        if (c === null || c === undefined || c === false) return;
+        node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      });
+    }
+    return node;
+  }
+
+  function clear(node){
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function starsText(rating){
+    var n = Math.max(0, Math.min(5, Number(rating) || 0));
+    var s = '';
+    for (var i = 0; i < 5; i++) s += (i < n ? '★' : '☆');
+    return s;
+  }
+
+  function fmtDate(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var mm = String(d.getMonth() + 1);
+    var dd = String(d.getDate());
+    if (String(d.getFullYear()) !== String(new Date().getFullYear())) return d.getFullYear() + '.' + mm + '.' + dd;
+    return mm + '.' + dd;
+  }
+
+  function oneLine(s, max){
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    if (max && t.length > max) t = t.slice(0, max);
+    return t;
+  }
+
+  function safeUrl(u){
+    var s = String(u || '').trim();
+    if (/^https?:\/\//i.test(s)) return s;
+    return '#';
+  }
+
+  function isMobile(){ return window.matchMedia('(max-width: 859px)').matches; }
+
+  function isInAppBrowser(){
+    var ua = navigator.userAgent || '';
+    return /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|Twitter/i.test(ua);
+  }
+
+  function toast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ els.toast.classList.remove('show'); }, 2600);
+  }
+
+  function loadPrefs(){
+    try {
+      state.nickname = localStorage.getItem(NICK_KEY) || '';
+      state.voterId = localStorage.getItem(VOTER_KEY) || '';
+    } catch (e) {}
+    if (!state.voterId) {
+      state.voterId = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      savePrefs();
+    }
+  }
+
+  function savePrefs(){
+    try {
+      localStorage.setItem(NICK_KEY, state.nickname || '');
+      localStorage.setItem(VOTER_KEY, state.voterId || '');
+    } catch (e) {}
+  }
+
+  /* ================================================================
+     공용 서버 (Supabase REST)
+  ================================================================ */
+  function api(path, opts){
+    var headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+    var init = { method: (opts && opts.method) || 'GET', headers: headers, cache: 'no-store' };
+    if (opts && opts.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(opts.body);
+    }
+    if (opts && opts.prefer) headers['Prefer'] = opts.prefer;
+    return fetch(SUPABASE_URL + '/rest/v1/' + path, init).then(function(res){
+      if (res.status === 204) return null;
+      return res.text().then(function(t){
+        var data = null;
+        if (t) { try { data = JSON.parse(t); } catch (e) { data = null; } }
+        if (res.ok) return data;
+        var msg = (data && (data.message || data.hint)) || t || ('HTTP ' + res.status);
+        var err = new Error(String(msg).slice(0, 160));
+        err.status = res.status;
+        throw err;
+      });
+    });
+  }
+
+  function decorate(row){
+    var id = String((row && row.id) || '');
+    var lat = (row && row.lat != null && row.lat !== '') ? Number(row.lat) : NaN;
+    var lng = (row && row.lng != null && row.lng !== '') ? Number(row.lng) : NaN;
+    if (!isFinite(lat)) lat = null;
+    if (!isFinite(lng)) lng = null;
+    return {
+      id: id,
+      name: String((row && row.name) || ''),
+      area: String((row && row.area) || ''),
+      address: String((row && row.address) || ''),
+      free_swim_hours: String((row && row.free_swim_hours) || ''),
+      fee: String((row && row.fee) || ''),
+      phone: String((row && row.phone) || ''),
+      lane_length: String((row && row.lane_length) || '25m'),
+      water_type: String((row && row.water_type) || '일반 락스'),
+      break_time: String((row && row.break_time) || '정보 없음'),
+      lane_signs: String((row && row.lane_signs) || '정보 없음'),
+      naver_id: row && row.naver_id ? String(row.naver_id) : '',
+      lat: lat,
+      lng: lng,
+      submitted_by: String((row && row.submitted_by) || ''),
+      created_at: String((row && row.created_at) || '')
+    };
+  }
+
+  function loadData(){
+    state.loading = true;
+    renderAll();
+    var poolsReq = api('swim_pools?select=id,name,area,address,free_swim_hours,fee,phone,lane_length,water_type,break_time,lane_signs,naver_id,lat,lng,submitted_by,created_at&status=eq.approved&order=created_at.asc');
+    var reviewsReq = api('swim_reviews?select=id,pool_id,voter_id,nickname,swimmer_level,rating,water_quality,crowdedness,manner,comment,updated_at&order=updated_at.desc');
+    return Promise.all([poolsReq, reviewsReq]).then(function(res){
+      state.pools = (res[0] || []).map(decorate);
+      state.reviews = res[1] || [];
+      state.offline = false;
+      state.loading = false;
+      if (!ui.selected || !findPool(ui.selected)) ui.selected = state.pools.length ? state.pools[0].id : null;
+      renderAll();
+      renderMarkers(!didFit);
+      if (ui.selected) paintMarkerStates();
+    }).catch(function(){
+      state.loading = false;
+      state.offline = true;
+      if (!state.pools.length) state.pools = FALLBACK_POOLS.map(decorate);
+      if (!ui.selected || !findPool(ui.selected)) ui.selected = state.pools.length ? state.pools[0].id : null;
+      renderAll();
+      renderMarkers(!didFit);
+    });
+  }
+
+  /* ================================================================
+     조회 도우미
+  ================================================================ */
+  function findPool(id){
+    for (var i = 0; i < state.pools.length; i++) if (state.pools[i].id === id) return state.pools[i];
+    return null;
+  }
+
+  function reviewsFor(poolId){
+    return state.reviews.filter(function(r){ return r.pool_id === poolId; });
+  }
+
+  function statsFor(poolId){
+    var list = reviewsFor(poolId);
+    var sum = 0;
+    list.forEach(function(r){ sum += Number(r.rating) || 0; });
+    return { count: list.length, avg: list.length ? (sum / list.length) : 0 };
+  }
+
+  function myReview(poolId){
+    for (var i = 0; i < state.reviews.length; i++) {
+      var r = state.reviews[i];
+      if (r.pool_id === poolId && r.voter_id === state.voterId) return r;
+    }
+    return null;
+  }
+
+  function myReviews(){
+    return state.reviews.filter(function(r){ return r.voter_id === state.voterId; });
+  }
+
+  function dominant(list, field){
+    var tally = {}, best = '', n = 0;
+    list.forEach(function(r){
+      var v = String(r[field] || '').trim();
+      if (!v) return;
+      tally[v] = (tally[v] || 0) + 1;
+      if (tally[v] > n) { best = v; n = tally[v]; }
+    });
+    return best ? { value: best, count: n } : null;
+  }
+
+  function levelInfo(key){
+    for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].key === key) return LEVELS[i];
+    return null;
+  }
+
+  function levelLabel(key){
+    var lv = levelInfo(key);
+    return lv ? (lv.name + ' · ' + lv.desc) : (key || '레벨 미상');
+  }
+
+  function filteredPools(){
+    var list = state.pools.slice();
+    if (state.filter !== 'all') list = list.filter(function(p){ return p.lane_length === state.filter; });
+    if (state.sort === 'rating') {
+      list.sort(function(a, b){
+        var sa = statsFor(a.id), sb = statsFor(b.id);
+        if (sb.avg !== sa.avg) return sb.avg - sa.avg;
+        return sb.count - sa.count;
+      });
+    } else if (state.sort === 'count') {
+      list.sort(function(a, b){ return statsFor(b.id).count - statsFor(a.id).count; });
+    }
+    return list;
+  }
+
+  /* ================================================================
+     네이버·카카오 지도 링크
+  ================================================================ */
+  function naverPlaceId(pool){
+    return String((pool && pool.naver_id) || '').replace(/[^0-9]/g, '');
+  }
+
+  function naverQuery(pool){
+    var q = String((pool && pool.name) || '').trim();
+    var area = String((pool && (pool.area || pool.address)) || '').trim();
+    if (area) q = (q ? q + ' ' : '') + area;
+    return q;
+  }
+
+  function naverAppUrl(pool){
+    var id = naverPlaceId(pool);
+    if (id) {
+      return 'https://app.map.naver.com/launchApp/place?pinId=' + id +
+        '&pinType=site&menu=location&appSchemeName=nmap&mode=half&id=' + id + '&app=Y&appmarket=N';
+    }
+    return 'https://app.map.naver.com/launchApp/search?query=' +
+      encodeURIComponent(naverQuery(pool)) + '&menu=location&appSchemeName=nmap&app=Y&appmarket=N';
+  }
+
+  function naverWebUrl(pool){
+    var id = naverPlaceId(pool);
+    if (id) return 'https://m.place.naver.com/place/' + id;
+    return 'https://m.place.naver.com/place/list?query=' + encodeURIComponent(naverQuery(pool));
+  }
+
+  function kakaoUrl(pool){
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(naverQuery(pool));
+  }
+
+  /* ================================================================
+     지도 (Leaflet + OpenStreetMap)
+  ================================================================ */
+  function mapFallback(){
+    els.map.classList.add('map-failed');
+    clear(els.map);
+    els.map.appendChild(el('div', {}, [
+      el('b', { text: '지도를 불러오지 못했어요' }),
+      '인터넷 연결을 확인한 뒤 새로고침해 주세요. 수영장 목록과 네이버 지도 링크는 그대로 쓸 수 있어요.',
+      el('div', {}, state.pools.map(function(s){
+        return el('a', { href: naverWebUrl(s), target: '_blank', rel: 'noopener', text: s.name + ' ↗' });
+      }))
+    ]));
+  }
+
+  function initMap(){
+    if (window.__leafletFailed || typeof window.L === 'undefined') { mapFallback(); return; }
+    try {
+      map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.5, zoomControl: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(map);
+      markerLayer = L.layerGroup().addTo(map);
+      renderMarkers(true);
+    } catch (e) {
+      map = null;
+      mapFallback();
+    }
+  }
+
+  function popupFor(pool){
+    var wrap = el('div');
+    wrap.appendChild(el('strong', { text: pool.name }));
+    if (pool.address || pool.area) wrap.appendChild(el('p', { text: pool.address || pool.area }));
+    var bits = [pool.lane_length];
+    var st = statsFor(pool.id);
+    if (st.count) bits.push('★ ' + st.avg.toFixed(1) + ' · 후기 ' + st.count);
+    wrap.appendChild(el('p', { text: bits.join(' · ') }));
+    wrap.appendChild(el('a', {
+      href: naverWebUrl(pool), target: '_blank', rel: 'noopener',
+      text: '네이버 지도에서 보기 ↗'
+    }));
+    return wrap;
+  }
+
+  function renderMarkers(fit){
+    if (!map || !markerLayer) return;
+    markerLayer.clearLayers();
+    markers = {};
+    var pools = filteredPools();
+    var points = [];
+    pools.forEach(function(pool, idx){
+      if (pool.lat === null || pool.lng === null) return;
+      var icon = L.divIcon({
+        className: 'swim-icon',
+        html: '<div class="pin"><b>' + (idx + 1) + '</b></div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -18]
+      });
+      var m = L.marker([pool.lat, pool.lng], {
+        icon: icon, title: pool.name, alt: pool.name, riseOnHover: true
+      }).addTo(markerLayer);
+      m.bindPopup(popupFor(pool), { closeButton: true, autoPan: true, maxWidth: 230 });
+      m.on('click', function(){ selectPool(pool.id, { scrollCard: false }); });
+      markers[pool.id] = m;
+      points.push([pool.lat, pool.lng]);
+    });
+
+    if (points.length && (fit || !didFit)) {
+      didFit = true;
+      if (points.length === 1) map.setView(points[0], 16);
+      else map.fitBounds(L.latLngBounds(points), { padding: [44, 44], maxZoom: 16 });
+    }
+    paintMarkerStates();
+  }
+
+  function paintMarkerStates(){
+    Object.keys(markers).forEach(function(id){
+      var m = markers[id];
+      var node = m && m.getElement ? m.getElement() : null;
+      var pin = node ? node.querySelector('.pin') : null;
+      if (pin) pin.classList.toggle('is-on', id === ui.selected);
+    });
+  }
+
+  function focusOn(pool){
+    if (!map || !pool || pool.lat === null || pool.lng === null) return;
+    var zoom = Math.max(map.getZoom() || 15, 16);
+    map.flyTo([pool.lat, pool.lng], zoom, { duration: 0.55 });
+    var m = markers[pool.id];
+    if (m) setTimeout(function(){ try { m.openPopup(); } catch (e) {} }, 380);
+  }
+
+  /* ================================================================
+     그리기 — 머리 통계
+  ================================================================ */
+  function renderStats(){
+    els.statPools.textContent = String(state.pools.length);
+    els.statMine.textContent = String(myReviews().length);
+    var mine = myReviews();
+    var latest = mine.length ? mine[0] : null;
+    els.statLevel.textContent = latest ? latest.swimmer_level : '—';
+    els.statMine.textContent = String(mine.length);
+    if (els.offlineBar) {
+      els.offlineBar.hidden = !state.offline;
+      if (state.offline) els.offlineMsg.textContent = '공용 서버에 연결하지 못했어요. 기본 목록만 보여드려요 (읽기 전용).';
+    }
+  }
+
+  /* ================================================================
+     그리기 — 목록
+  ================================================================ */
+  function ratingNode(pool){
+    var st = statsFor(pool.id);
+    if (!st.count) return el('span', { class: 'rating none', text: '아직 후기 없음' });
+    return el('span', { class: 'rating' }, [
+      el('span', { class: 'star', 'aria-hidden': 'true', text: '★' }),
+      el('b', { text: st.avg.toFixed(1) }),
+      el('span', { class: 'cnt', text: '후기 ' + st.count })
+    ]);
+  }
+
+  function cardBadges(pool){
+    var st = statsFor(pool.id);
+    var list = reviewsFor(pool.id);
+    var water = dominant(list, 'water_quality');
+    var wrap = el('div', { class: 'card-badges' });
+    wrap.appendChild(el('span', { class: 'b lane', text: pool.lane_length }));
+    wrap.appendChild(el('span', { class: 'b', text: '💧 ' + (water ? water.value : '수질 정보 없음') }));
+    wrap.appendChild(el('span', { class: 'b', text: '⏱ ' + pool.break_time, attrs: { title: pool.break_time } }));
+    wrap.appendChild(el('span', { class: 'b', text: '🪧 ' + pool.lane_signs, attrs: { title: pool.lane_signs } }));
+    if (pool.fee) wrap.appendChild(el('span', { class: 'b', text: '💳 ' + pool.fee, attrs: { title: pool.fee } }));
+    if (pool.water_type && pool.water_type !== '일반 락스') wrap.appendChild(el('span', { class: 'b', text: '🌊 ' + pool.water_type }));
+    return wrap;
+  }
+
+  function buildCard(pool, idx){
+    var mine = myReview(pool.id);
+    var st = statsFor(pool.id);
+    var card = el('article', {
+      class: 'card' + (mine ? ' mine' : '') + (pool.id === ui.selected ? ' active' : ''),
+      dataset: { id: pool.id }
+    });
+
+    var rail = el('div', { class: 'card-rail', 'aria-hidden': 'true' }, [
+      el('span', { class: 'rail-no', text: (idx + 1 < 10 ? '0' : '') + (idx + 1) }),
+      el('span', { class: 'rail-line' }),
+      mine ? el('span', { class: 'rail-mine', text: 'MY' }) : null
+    ]);
+
+    var body = el('div', { class: 'card-body' });
+
+    body.appendChild(el('div', { class: 'card-head' }, [
+      el('h3', { text: pool.name }),
+      ratingNode(pool)
+    ]));
+
+    body.appendChild(el('p', {
+      class: 'card-sub',
+      text: [pool.area, pool.address].filter(Boolean).join(' · ') || '주소 정보 없음'
+    }));
+
+    body.appendChild(cardBadges(pool));
+
+    if (pool.free_swim_hours) {
+      body.appendChild(el('p', { class: 'card-hours' }, [
+        el('b', { text: '자유수영' }),
+        pool.free_swim_hours
+      ]));
+    }
+
+    var mapLink = el('a', {
+      class: 'mini map', href: naverAppUrl(pool),
+      attrs: { 'aria-label': pool.name + ' 네이버 지도 앱에서 열기' }
+    }, ['🗺️ 지도앱']);
+
+    var rvBtn = el('button', {
+      class: 'mini' + (ui.showReviews[pool.id] ? ' act' : ''), type: 'button',
+      dataset: { role: 'reviews' },
+      attrs: { 'aria-expanded': ui.showReviews[pool.id] ? 'true' : 'false' }
+    }, ['후기 ' + (st.count ? st.count : '') + (ui.showReviews[pool.id] ? ' ▴' : ' ▾')]);
+
+    var formBtn = el('button', {
+      class: 'mini' + (ui.formOpen === pool.id ? ' act' : ''), type: 'button',
+      dataset: { role: 'form' },
+      attrs: { 'aria-expanded': ui.formOpen === pool.id ? 'true' : 'false' }
+    }, [mine ? '내 후기 수정' : '후기 쓰기']);
+
+    body.appendChild(el('div', { class: 'card-foot' }, [mapLink, rvBtn, formBtn]));
+
+    var rvPanel = buildReviewsPanel(pool);
+    if (!ui.showReviews[pool.id]) rvPanel.hidden = true;
+    body.appendChild(rvPanel);
+
+    var formPanel = buildFormPanel(pool);
+    if (ui.formOpen !== pool.id) formPanel.hidden = true;
+    body.appendChild(formPanel);
+
+    card.appendChild(rail);
+    card.appendChild(body);
+    return card;
+  }
+
+  function reviewRow(r, isMine){
+    var row = el('div', { class: 'rv' + (isMine ? ' mine' : '') });
+    var lv = levelInfo(r.swimmer_level);
+    var top = el('div', { class: 'rv-top' }, [
+      el('span', { class: 'lv', text: (lv ? lv.emoji + ' ' : '') + (r.swimmer_level || '레벨 미상') }),
+      el('span', { class: 'rv-name', text: (r.nickname || '익명') + (isMine ? ' (나)' : '') }),
+      el('span', { class: 'rv-stars', text: starsText(r.rating), attrs: { 'aria-label': '별점 ' + r.rating + '점' } })
+    ]);
+    var date = fmtDate(r.updated_at);
+    if (date) top.appendChild(el('span', { class: 'rv-date', text: date }));
+    row.appendChild(top);
+
+    var tags = [];
+    if (r.water_quality) tags.push('💧 ' + r.water_quality);
+    if (r.crowdedness) tags.push('👥 ' + r.crowdedness);
+    if (r.manner) tags.push('🤝 ' + r.manner);
+    if (tags.length) {
+      row.appendChild(el('div', { class: 'rv-tags' }, tags.map(function(t){ return el('span', { text: t }); })));
+    }
+    if (r.comment) row.appendChild(el('p', { class: 'rv-text', text: r.comment }));
+    return row;
+  }
+
+  function buildReviewsPanel(pool){
+    var panel = el('div', { class: 'panel', attrs: { 'data-panel': 'reviews' } });
+    var list = reviewsFor(pool.id);
+    var st = statsFor(pool.id);
+    var mine = myReview(pool.id);
+
+    panel.appendChild(el('p', {
+      class: 'panel-title',
+      text: st.count ? '후기 ' + st.count + '개 · 평균 ★' + st.avg.toFixed(1) : '후기'
+    }));
+
+    if (!list.length) {
+      panel.appendChild(el('p', { class: 'rv-note', text: '아직 후기가 없어요. ‘후기 쓰기’로 첫 표를 남겨 보세요.' }));
+      return panel;
+    }
+
+    list.forEach(function(r){ panel.appendChild(reviewRow(r, r.voter_id === state.voterId)); });
+
+    if (mine) {
+      panel.appendChild(el('button', {
+        class: 'tool-btn danger', type: 'button', dataset: { role: 'delete-review', pool: pool.id },
+        text: '내 후기 지우기'
+      }));
+    }
+    return panel;
+  }
+
+  function draftFor(pool){
+    if (ui.drafts[pool.id]) return ui.drafts[pool.id];
+    var mine = myReview(pool.id);
+    var d = mine
+      ? { nickname: mine.nickname || state.nickname, level: mine.swimmer_level, rating: mine.rating,
+          water: mine.water_quality, crowd: mine.crowdedness, manner: mine.manner, comment: mine.comment }
+      : { nickname: state.nickname || '', level: '', rating: 0, water: '', crowd: '', manner: '', comment: '' };
+    ui.drafts[pool.id] = d;
+    return d;
+  }
+
+  function paintSeg(group, value){
+    var btns = group.querySelectorAll('[data-v]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].dataset.v === value ? 'true' : 'false');
+    }
+  }
+
+  function paintStars(wrap, label, value){
+    var btns = wrap.querySelectorAll('[data-v]');
+    for (var i = 0; i < btns.length; i++) {
+      var n = parseInt(btns[i].dataset.v, 10);
+      btns[i].classList.toggle('on', n <= value);
+      btns[i].setAttribute('aria-pressed', n <= value ? 'true' : 'false');
+    }
+    if (label) label.textContent = value ? value + '.0점' : '아직';
+  }
+
+  function buildFormPanel(pool){
+    var mine = myReview(pool.id);
+    var d = draftFor(pool);
+    var panel = el('div', { class: 'panel form-panel', attrs: { 'data-panel': 'form' } });
+
+    panel.appendChild(el('p', {
+      class: 'panel-title',
+      text: (mine ? '내 후기 수정' : '내 후기 쓰기') + ' · 기기당 한 표'
+    }));
+
+    var nickInput = el('input', { type: 'text', maxlength: '20', autocomplete: 'nickname', placeholder: '예: 남식' });
+    nickInput.value = d.nickname || '';
+    nickInput.addEventListener('input', function(){ d.nickname = nickInput.value; });
+    panel.appendChild(el('label', { class: 'field' }, [el('span', { text: '닉네임' }), nickInput]));
+
+    /* 내 수영 레벨 */
+    var lvWrap = el('div', { class: 'field' }, [el('span', { text: '내 수영 레벨' })]);
+    var lvGrid = el('div', { class: 'level-grid', attrs: { role: 'group', 'aria-label': pool.name + ' 내 수영 레벨' } });
+    LEVELS.forEach(function(lv){
+      var b = el('button', {
+        class: 'level-btn', type: 'button',
+        attrs: { 'aria-pressed': d.level === lv.key ? 'true' : 'false' },
+        dataset: { v: lv.key }
+      }, [ el('b', { text: lv.emoji + ' ' + lv.name }), el('small', { text: lv.desc }) ]);
+      b.addEventListener('click', function(){
+        d.level = lv.key;
+        var btns = lvGrid.querySelectorAll('[data-v]');
+        for (var k = 0; k < btns.length; k++) btns[k].setAttribute('aria-pressed', btns[k].dataset.v === d.level ? 'true' : 'false');
+      });
+      lvGrid.appendChild(b);
+    });
+    lvWrap.appendChild(lvGrid);
+    panel.appendChild(lvWrap);
+
+    /* 별점 */
+    var starWrap = el('div', { class: 'stars', attrs: { role: 'group', 'aria-label': pool.name + ' 별점' } });
+    var starLabel = el('span', { class: 'pick-value' });
+    for (var i = 1; i <= 5; i++) {
+      (function(value){
+        var b = el('button', { type: 'button', text: '★', dataset: { v: String(value) }, attrs: { 'aria-label': value + '점' } });
+        b.addEventListener('click', function(){
+          d.rating = (d.rating === value) ? 0 : value;
+          paintStars(starWrap, starLabel, d.rating);
+        });
+        starWrap.appendChild(b);
+      })(i);
+    }
+    panel.appendChild(el('div', { class: 'pick-row' }, [
+      el('span', { class: 'pick-label', text: '별점' }), starWrap, starLabel
+    ]));
+    paintStars(starWrap, starLabel, d.rating);
+
+    /* 물 맑기 / 혼잡도 / 매너 */
+    panel.appendChild(segRow('물 맑기', 'water', WATER_OPTS, d));
+    panel.appendChild(segRow('혼잡도', 'crowd', CROWD_OPTS, d));
+    panel.appendChild(segRow('매너', 'manner', MANNER_OPTS, d));
+
+    var commentInput = el('input', { type: 'text', maxlength: '80', placeholder: '예: 평일 8시는 레인 3개를 혼자 썼어요', autocomplete: 'off' });
+    commentInput.value = d.comment || '';
+    commentInput.addEventListener('input', function(){ d.comment = commentInput.value; });
+    panel.appendChild(el('label', { class: 'field' }, [el('span', { text: '한줄평' }), commentInput]));
+
+    var err = el('p', { class: 'form-error', attrs: { role: 'alert' } });
+    panel.appendChild(err);
+
+    var saveLabel = mine ? '내 후기 수정 저장' : '후기 저장';
+    var saveBtn = el('button', { class: 'save-btn', type: 'button', text: saveLabel });
+    saveBtn.addEventListener('click', function(){ submitReview(pool.id, panel, saveBtn, saveLabel, err); });
+    panel.appendChild(saveBtn);
+    panel.appendChild(el('p', { class: 'form-tip', text: '한 기기당 한 표 · 다시 저장하면 내 후기만 바뀌어요' }));
+
+    return panel;
+  }
+
+  function segRow(label, key, opts, d){
+    var wrap = el('div', { class: 'pick-row' });
+    wrap.appendChild(el('span', { class: 'pick-label', text: label }));
+    var group = el('div', { class: 'seg', attrs: { role: 'group', 'aria-label': label } });
+    opts.forEach(function(o){
+      var b = el('button', {
+        type: 'button',
+        attrs: { 'aria-pressed': d[key] === o.v ? 'true' : 'false' },
+        dataset: { v: o.v }
+      }, [el('span', { text: o.e }), o.v]);
+      b.addEventListener('click', function(){
+        d[key] = (d[key] === o.v) ? '' : o.v;
+        paintSeg(group, d[key]);
+      });
+      group.appendChild(b);
+    });
+    wrap.appendChild(group);
+    return wrap;
+  }
+
+  /* ================================================================
+     그리기 — 선택한 수영장
+  ================================================================ */
+  function renderPlaceInfo(){
+    var pool = findPool(ui.selected);
+    clear(els.placeInfo);
+    if (!pool) {
+      els.placeInfo.appendChild(el('p', { class: 'place-empty', text: '수영장을 고르면 위치·자유수영 시간·입장료·후기 요약이 여기 보여요.' }));
+      clear(els.mapNote);
+      els.mapNote.appendChild(el('b', { text: '자유수영 지도' }));
+      els.mapNote.appendChild(document.createTextNode(' · 아래 목록에서 수영장을 고르면 핀이 그쪽으로 이동해요'));
+      return;
+    }
+
+    var mine = myReview(pool.id);
+    var st = statsFor(pool.id);
+    var list = reviewsFor(pool.id);
+    var water = dominant(list, 'water_quality');
+    var crowd = dominant(list, 'crowdedness');
+    var manner = dominant(list, 'manner');
+
+    els.placeInfo.appendChild(el('div', { class: 'pi-head' }, [
+      el('span', { class: 'lane-pill big', text: pool.lane_length }),
+      el('h2', { text: pool.name })
+    ]));
+
+    els.placeInfo.appendChild(el('p', {
+      class: 'pi-addr',
+      text: [pool.area, pool.address].filter(Boolean).join(' · ') || '주소 정보 없음'
+    }));
+
+    var badges = el('div', { class: 'pi-badges' });
+    badges.appendChild(el('span', { class: 'b', text: '🌊 ' + pool.water_type }));
+    if (pool.break_time && pool.break_time !== '정보 없음') {
+      badges.appendChild(el('span', { class: 'b', text: '⏱ ' + pool.break_time, attrs: { title: pool.break_time } }));
+    } else {
+      badges.appendChild(el('span', { class: 'b hot', text: '⏱ 쉬는 시간 정보 없음' }));
+    }
+    if (pool.lane_signs && pool.lane_signs !== '정보 없음') {
+      badges.appendChild(el('span', { class: 'b', text: '🪧 ' + pool.lane_signs, attrs: { title: pool.lane_signs } }));
+    } else {
+      badges.appendChild(el('span', { class: 'b hot', text: '🪧 레인 팻말 정보 없음' }));
+    }
+    if (pool.fee) badges.appendChild(el('span', { class: 'b', text: '💳 ' + pool.fee, attrs: { title: pool.fee } }));
+    els.placeInfo.appendChild(badges);
+
+    if (pool.free_swim_hours) {
+      els.placeInfo.appendChild(el('div', { class: 'pi-hours' }, [
+        el('b', { text: '자유수영 시간' }),
+        pool.free_swim_hours
+      ]));
+    }
+
+    var metas = [];
+    if (pool.phone) {
+      var tel = String(pool.phone).replace(/[^0-9+]/g, '');
+      metas.push(el('span', {}, [el('b', { text: '전화' }), el('a', { href: 'tel:' + tel, text: pool.phone })]));
+    }
+    if (metas.length) els.placeInfo.appendChild(el('p', { class: 'pi-meta' }, metas));
+
+    els.placeInfo.appendChild(el('div', { class: 'pi-actions' }, [
+      el('a', { href: naverAppUrl(pool), text: '🗺️ 네이버 지도앱 열기' })
+    ]));
+
+    els.placeInfo.appendChild(el('div', { class: 'pi-subs' }, [
+      el('a', { href: naverWebUrl(pool), target: '_blank', rel: 'noopener', text: '네이버 지도 웹 ↗' }),
+      el('a', { href: safeUrl(kakaoUrl(pool)), target: '_blank', rel: 'noopener', text: '카카오맵 ↗' })
+    ]));
+    els.placeInfo.appendChild(el('p', { class: 'pi-hint', text: '휴대폰(사파리·크롬)에서는 위 버튼을 누르면 네이버 지도 앱이 바로 열려요. PC에서는 네이버 지도 웹으로 열려요.' }));
+
+    var score = el('div', { class: 'pi-score' });
+    if (st.count) {
+      score.appendChild(el('span', { class: 'pill', text: '전체 평균' }));
+      score.appendChild(el('span', { class: 'big', text: '★ ' + st.avg.toFixed(1) }));
+      score.appendChild(el('span', { text: '후기 ' + st.count + '개' }));
+    } else {
+      score.appendChild(el('span', { text: '아직 후기가 없어요' }));
+    }
+    if (mine) {
+      score.appendChild(el('span', { class: 'pill', text: '내 표' }));
+      score.appendChild(el('span', { class: 'big', text: starsText(mine.rating) }));
+      score.appendChild(el('span', { text: mine.swimmer_level }));
+    }
+    els.placeInfo.appendChild(score);
+
+    if (water || crowd || manner) {
+      var tagWrap = el('div', { class: 'pi-tags' });
+      if (water) tagWrap.appendChild(el('span', { class: 'b', text: '💧 ' + water.value }));
+      if (crowd) tagWrap.appendChild(el('span', { class: 'b', text: '👥 ' + crowd.value }));
+      if (manner) tagWrap.appendChild(el('span', { class: 'b', text: '🤝 ' + manner.value }));
+      els.placeInfo.appendChild(tagWrap);
+    }
+
+    if (mine && mine.comment) {
+      els.placeInfo.appendChild(el('p', { class: 'pi-quote', text: '“' + mine.comment + '”' }));
+    }
+
+    clear(els.mapNote);
+    els.mapNote.appendChild(el('b', { text: pool.name }));
+    els.mapNote.appendChild(document.createTextNode(
+      (pool.lat === null || pool.lng === null)
+        ? ' 은(는) 아직 지도 위치가 없어요'
+        : ' 위치 · 다른 수영장을 고르면 핀이 그쪽으로 이동해요'
+    ));
+  }
+
+  function renderList(){
+    clear(els.list);
+    var pools = filteredPools();
+    if (state.loading && !pools.length) {
+      els.list.appendChild(el('div', { class: 'empty' }, ['수영장 목록을 불러오는 중이에요…']));
+      return;
+    }
+    if (!pools.length) {
+      els.list.appendChild(el('div', { class: 'empty' }, [
+        state.filter === 'all' ? '아직 등록된 수영장이 없어요.' : '이 레인 길이의 수영장이 아직 없어요.',
+        el('br'),
+        '위의 “+ 수영장 추가”로 첫 수영장을 신청해 주세요.'
+      ]));
+      return;
+    }
+    pools.forEach(function(pool, idx){ els.list.appendChild(buildCard(pool, idx)); });
+  }
+
+  function renderSummary(){
+    var pools = filteredPools();
+    var total = state.pools.length;
+    var reviews = state.reviews.length;
+    if (state.loading) {
+      els.listSummary.textContent = '불러오는 중…';
+      return;
+    }
+    var head = state.filter === 'all' ? (total + '곳') : (state.filter + ' ' + pools.length + '곳 / 전체 ' + total + '곳');
+    els.listSummary.textContent = head + ' · 후기 ' + reviews + '개 · 내 후기 ' + myReviews().length + '곳';
+  }
+
+  function renderAll(){
+    renderStats();
+    renderList();
+    renderSummary();
+    renderPlaceInfo();
+  }
+
+  /* ================================================================
+     선택 · 이동
+  ================================================================ */
+  function selectPool(id, opts){
+    var pool = findPool(id);
+    if (!pool) return;
+    if (ui.pinForNew && ui.pinForNew !== id) stopPinPick();
+    ui.selected = id;
+
+    var cards = els.list.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('active', cards[i].dataset.id === id);
+
+    paintMarkerStates();
+    renderPlaceInfo();
+
+    try { history.replaceState(null, '', '#' + encodeURIComponent(id)); } catch (e) {}
+
+    if (opts && opts.focus !== false) focusOn(pool);
+    if (opts && opts.scrollMap && isMobile()) {
+      setTimeout(function(){ els.mapWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    }
+    if (opts && opts.scrollCard) {
+      var card = els.list.querySelector('.card[data-id="' + id + '"]');
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  /* ================================================================
+     후기 저장 · 삭제 (공용 서버)
+  ================================================================ */
+  function submitReview(poolId, panel, btn, saveLabel, err){
+    var pool = findPool(poolId);
+    if (!pool) return;
+    if (state.offline) { err.textContent = '공용 서버에 연결되지 않아 저장할 수 없어요.'; return; }
+    var d = draftFor(pool);
+    var nickname = oneLine(d.nickname, 20);
+
+    if (!nickname) {
+      err.textContent = '닉네임을 먼저 적어 주세요.';
+      var nick = panel.querySelector('input[autocomplete="nickname"]');
+      if (nick) nick.focus();
+      return;
+    }
+    if (!d.level) { err.textContent = '내 수영 레벨을 골라 주세요.'; return; }
+    if (!d.rating) { err.textContent = '별점을 골라 주세요 (1~5점).'; return; }
+
+    err.textContent = '';
+    btn.disabled = true;
+    btn.textContent = '저장 중…';
+
+    var body = {
+      pool_id: poolId,
+      voter_id: state.voterId,
+      nickname: nickname,
+      swimmer_level: d.level,
+      rating: d.rating,
+      water_quality: d.water || '',
+      crowdedness: d.crowd || '',
+      manner: d.manner || '',
+      comment: oneLine(d.comment, 80)
+    };
+
+    api('swim_reviews?on_conflict=pool_id,voter_id', {
+      method: 'POST', body: body, prefer: 'resolution=merge-duplicates,return=minimal'
+    }).then(function(){
+      state.nickname = nickname;
+      savePrefs();
+      return loadData();
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = saveLabel;
+      delete ui.drafts[poolId];
+      ui.formOpen = null;
+      ui.showReviews[poolId] = true;
+      renderAll();
+      paintMarkerStates();
+      var card = els.list.querySelector('.card[data-id="' + poolId + '"]');
+      if (card) { card.classList.remove('land'); void card.offsetWidth; card.classList.add('land'); }
+      toast(nickname + '님 · ' + d.level + ' ' + d.rating + '점 저장!');
+    }).catch(function(e){
+      btn.disabled = false;
+      btn.textContent = saveLabel;
+      err.textContent = '저장하지 못했어요. ' + (e && e.message ? e.message : '잠시 뒤 다시 시도해 주세요.');
+    });
+  }
+
+  function deleteReview(poolId){
+    var mine = myReview(poolId);
+    if (!mine) return;
+    if (state.offline) { toast('공용 서버에 연결되지 않아 지울 수 없어요'); return; }
+    api('rpc/swim_delete_my_review', {
+      method: 'POST', body: { target_review_id: mine.id, target_voter_id: state.voterId }
+    }).then(function(res){
+      if (!res || res.ok === false) throw new Error('내 후기를 찾지 못했어요');
+      delete ui.drafts[poolId];
+      ui.formOpen = null;
+      return loadData();
+    }).then(function(){
+      toast('내 후기를 지웠어요');
+    }).catch(function(e){
+      toast('지우지 못했어요 · ' + (e && e.message ? e.message : ''));
+    });
+  }
+
+  /* ================================================================
+     새 수영장 신청
+  ================================================================ */
+  function resetDraft(){
+    state.draft = { lat: null, lng: null, searching: false, results: null, hint: '', error: '' };
+    if (tempMarker && map) { map.removeLayer(tempMarker); tempMarker = null; }
+  }
+
+  function openSheet(reset){
+    if (reset !== false) {
+      els.newName.value = '';
+      els.newArea.value = '';
+      els.newAddress.value = '';
+      els.newHours.value = '';
+      els.newFee.value = '';
+      els.newLane.value = '25m';
+      els.newWater.value = '일반 락스';
+      els.newBreak.value = '';
+      els.newSigns.value = '';
+      els.newPhone.value = '';
+      els.newSubmitter.value = state.nickname || '';
+      els.placeQuery.value = '';
+      els.formError.textContent = '';
+      els.searchHint.textContent = '';
+      clear(els.searchResults);
+      resetDraft();
+    }
+    renderLocRow();
+    els.backdrop.classList.add('open');
+    els.sheet.classList.add('open');
+    els.sheet.setAttribute('aria-hidden', 'false');
+    setTimeout(function(){ try { els.newName.focus(); } catch (e) {} }, 320);
+  }
+
+  function closeSheet(){
+    els.backdrop.classList.remove('open');
+    els.sheet.classList.remove('open');
+    els.sheet.setAttribute('aria-hidden', 'true');
+    if (document.activeElement && els.sheet.contains(document.activeElement)) {
+      var btn = document.getElementById('openAdd');
+      if (btn) btn.focus();
+    }
+  }
+
+  function renderLocRow(){
+    var has = state.draft.lat != null && state.draft.lng != null;
+    els.locRow.hidden = !has;
+    els.locRowEmpty.hidden = has;
+    if (has) els.locValue.textContent = Number(state.draft.lat).toFixed(5) + ', ' + Number(state.draft.lng).toFixed(5);
+  }
+
+  /* Nominatim 주소를 한국식 순서(도/시 → 시/군 → 구 → 도로명 → 번지)로 정리 */
+  function koreanAddress(r){
+    var a = (r && typeof r.address === 'object' && r.address) ? r.address : null;
+    if (a) {
+      var parts = [];
+      var add = function(v){
+        v = String(v || '').trim();
+        if (!v || parts.indexOf(v) >= 0) return;
+        parts.push(v);
+      };
+      add(a.state || a.province || a.region);
+      add(a.city || a.town || a.municipality || a.county);
+      add(a.borough || a.city_district || a.district);
+      add(a.road || a.pedestrian || a.footway || a.path || a.residential || a.village || a.hamlet);
+      add(a.house_number);
+      var out = parts.join(' ').trim();
+      if (out) return out;
+    }
+    var bits = String((r && r.display_name) || '').split(',');
+    var kept = [];
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i].trim();
+      if (!b || /^\d{5}$/.test(b) || b === '대한민국' || b === 'South Korea') continue;
+      kept.push(b);
+    }
+    return kept.reverse().join(' ');
+  }
+
+  function placeLabel(r){
+    var name = String((r && r.name) || '').trim();
+    if (name) return name;
+    var bits = String((r && r.display_name) || '').split(',');
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i].trim();
+      if (b && !/^\d+$/.test(b)) return b;
+    }
+    return bits.length ? bits[0].trim() : '';
+  }
+
+  function searchPlaces(q){
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=kr&limit=6&accept-language=ko&q=' +
+      encodeURIComponent(q);
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
+  function doPlaceSearch(){
+    var q = oneLine(els.placeQuery.value, 60);
+    if (q.length < 2) { els.searchHint.textContent = '두 글자 이상 적어 주세요.'; return; }
+    state.draft.searching = true;
+    els.placeSearchBtn.disabled = true;
+    els.placeSearchBtn.textContent = '…';
+    els.searchHint.textContent = '지도에서 찾는 중…';
+    clear(els.searchResults);
+
+    searchPlaces(q).then(function(rows){
+      state.draft.results = rows || [];
+      els.searchHint.textContent = state.draft.results.length
+        ? '수영장을 고르면 이름·주소·위치가 자동으로 채워져요.'
+        : '검색 결과가 없어요. 주소나 동네 이름으로 다시 찾아보세요.';
+      renderSearchResults();
+    }).catch(function(){
+      els.searchHint.textContent = '장소 검색을 쓰지 못했어요. 직접 적고 지도에서 위치를 찍어 주세요.';
+      clear(els.searchResults);
+    }).then(function(){
+      state.draft.searching = false;
+      els.placeSearchBtn.disabled = false;
+      els.placeSearchBtn.textContent = '검색';
+    });
+  }
+
+  function renderSearchResults(){
+    clear(els.searchResults);
+    var rows = state.draft.results || [];
+    rows.forEach(function(r){
+      var label = placeLabel(r);
+      var addr = koreanAddress(r);
+      var b = el('button', { class: 'sr-item', type: 'button' }, [
+        el('b', { text: label }),
+        el('small', { text: addr })
+      ]);
+      b.addEventListener('click', function(){ pickPlace(r, label, addr); });
+      els.searchResults.appendChild(b);
+    });
+  }
+
+  function pickPlace(r, label, addr){
+    var lat = Number(r.lat), lng = Number(r.lon);
+    if (isFinite(lat) && isFinite(lng)) { state.draft.lat = lat; state.draft.lng = lng; }
+    if (!els.newName.value.trim()) els.newName.value = label.slice(0, 40);
+    if (!els.newAddress.value.trim()) els.newAddress.value = addr.slice(0, 70);
+    var name = els.newName.value;
+    els.searchHint.textContent = /수영|스윔|풀|swim|아쿠아|aquatic|체육/i.test(name)
+      ? '좋아요! 이름·주소·위치를 채웠어요.'
+      : '“' + name + '” 이름에 ‘수영’이 없어요. 수영장이 맞는지 한 번 더 확인해 주세요.';
+    clear(els.searchResults);
+    state.draft.results = null;
+    renderLocRow();
+    placeTempMarker();
+  }
+
+  function placeTempMarker(){
+    if (!map || state.draft.lat == null || state.draft.lng == null) return;
+    if (tempMarker) map.removeLayer(tempMarker);
+    tempMarker = L.circleMarker([state.draft.lat, state.draft.lng], {
+      radius: 9, color: '#22D3EE', weight: 3, fillColor: '#0EA5E9', fillOpacity: 0.4
+    }).addTo(map);
+    map.setView([state.draft.lat, state.draft.lng], Math.max(map.getZoom() || 15, 16));
+  }
+
+  function startPinPick(){
+    if (!map) { toast('지도를 불러오지 못해 위치를 찍을 수 없어요'); els.formError.textContent = '지도를 불러오지 못했어요.'; return; }
+    ui.pinForNew = true;
+    closeSheet();
+    els.map.classList.add('picking');
+    els.pinBanner.hidden = false;
+    map.on('click', onPickForNew);
+    setTimeout(function(){ try { els.mapWrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 120);
+  }
+
+  function stopPinPick(){
+    ui.pinForNew = false;
+    els.map.classList.remove('picking');
+    els.pinBanner.hidden = true;
+    if (map) map.off('click', onPickForNew);
+  }
+
+  function onPickForNew(e){
+    state.draft.lat = e.latlng.lat;
+    state.draft.lng = e.latlng.lng;
+    stopPinPick();
+    placeTempMarker();
+    openSheet(false);
+    toast('위치를 찍었어요 📍');
+  }
+
+  function saveNewPool(){
+    var name = oneLine(els.newName.value, 40);
+    if (!name) {
+      els.formError.textContent = '수영장 이름을 적어 주세요.';
+      els.newName.focus();
+      return;
+    }
+    if (state.offline) {
+      els.formError.textContent = '공용 서버에 연결되지 않아 신청할 수 없어요. 잠시 뒤 다시 시도해 주세요.';
+      return;
+    }
+    var dup = state.pools.filter(function(s){ return s.name.replace(/\s+/g, '') === name.replace(/\s+/g, ''); })[0];
+    if (dup) {
+      closeSheet();
+      selectPool(dup.id, { scrollCard: true, scrollMap: false });
+      toast('이미 있는 수영장이에요 · 그 수영장으로 갈게요');
+      return;
+    }
+
+    var btn = document.getElementById('saveAdd');
+    btn.disabled = true;
+    btn.textContent = '신청 중…';
+
+    var submitter = oneLine(els.newSubmitter.value, 20) || state.nickname || '익명';
+    var id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    var body = {
+      id: id,
+      name: name,
+      area: oneLine(els.newArea.value, 20),
+      address: oneLine(els.newAddress.value, 70),
+      free_swim_hours: oneLine(els.newHours.value, 120),
+      fee: oneLine(els.newFee.value, 60),
+      phone: oneLine(els.newPhone.value, 20),
+      lane_length: els.newLane.value,
+      water_type: els.newWater.value,
+      break_time: oneLine(els.newBreak.value, 50) || '정보 없음',
+      lane_signs: oneLine(els.newSigns.value, 50) || '정보 없음',
+      naver_id: null,
+      lat: state.draft.lat,
+      lng: state.draft.lng,
+      status: 'pending',
+      submitted_by: submitter
+    };
+
+    api('swim_pools', { method: 'POST', body: body, prefer: 'return=minimal' }).then(function(){
+      btn.disabled = false;
+      btn.textContent = '신청하기';
+      if (submitter !== '익명') state.nickname = submitter;
+      savePrefs();
+      closeSheet();
+      resetDraft();
+      toast('신청 완료! 관리자 승인 후 지도에 공개됩니다 🏊');
+    }).catch(function(e){
+      btn.disabled = false;
+      btn.textContent = '신청하기';
+      els.formError.textContent = '신청하지 못했어요. ' + (e && e.message ? e.message : '잠시 뒤 다시 시도해 주세요.');
+    });
+  }
+
+  /* ================================================================
+     관리자
+  ================================================================ */
+  function openAdmin(){
+    state.admin.error = '';
+    state.admin.notice = '';
+    els.adminPin.value = '';
+    els.adminError.textContent = '';
+    renderAdmin();
+    els.backdrop.classList.add('open');
+    els.adminSheet.classList.add('open');
+    els.adminSheet.setAttribute('aria-hidden', 'false');
+    setTimeout(function(){ try { els.adminPin.focus(); } catch (e) {} }, 320);
+  }
+
+  function closeAdmin(){
+    els.backdrop.classList.remove('open');
+    els.adminSheet.classList.remove('open');
+    els.adminSheet.setAttribute('aria-hidden', 'true');
+    state.admin.pin = '';
+    state.admin.pending = null;
+    state.admin.editing = null;
+    state.admin.form = null;
+    state.admin.editError = '';
+  }
+
+  function adminFind(id){
+    var rows = state.admin.pending || [];
+    for (var i = 0; i < rows.length; i++) if (rows[i].id === id) return rows[i];
+    return findPool(id);
+  }
+
+  function adminCard(r, pending){
+    var card = el('div', { class: 'admin-card' });
+    card.appendChild(el('h3', { text: r.name || '(이름 없음)' }));
+    var meta = [r.area, r.address].filter(Boolean).join(' · ');
+    if (meta) card.appendChild(el('p', { text: meta }));
+    var more = [];
+    if (r.free_swim_hours) more.push('자유수영 ' + r.free_swim_hours);
+    if (r.fee) more.push('입장료 ' + r.fee);
+    if (r.lane_length) more.push('레인 ' + r.lane_length);
+    if (r.break_time) more.push('쉬는시간 ' + r.break_time);
+    if (r.lane_signs) more.push('팻말 ' + r.lane_signs);
+    if (r.phone) more.push('전화 ' + r.phone);
+    if (pending && r.submitted_by) more.push('신청 ' + r.submitted_by);
+    if (pending) { var date = fmtDate(r.created_at); if (date) more.push(date); }
+    if (more.length) card.appendChild(el('p', { text: more.join(' · ') }));
+    card.appendChild(el('p', {
+      text: (r.lat == null || r.lng == null) ? '위치 없음' : '위치 ' + Number(r.lat).toFixed(5) + ', ' + Number(r.lng).toFixed(5)
+    }));
+
+    var acts = el('div', { class: 'admin-actions' });
+    if (pending) {
+      var ok = el('button', { class: 'ok-btn', type: 'button', text: '✅ 승인' });
+      var no = el('button', { class: 'no-btn', type: 'button', text: '❌ 거절' });
+      ok.addEventListener('click', function(){ adminSetStatus(r.id, 'approved', (r.name || '') + ' 승인'); });
+      no.addEventListener('click', function(){ adminSetStatus(r.id, 'rejected', (r.name || '') + ' 거절'); });
+      acts.appendChild(ok);
+      acts.appendChild(no);
+    }
+    var edit = el('button', { class: 'edit-btn', type: 'button', text: '✏️ 수정' });
+    edit.addEventListener('click', function(){ startAdminEdit(r.id); });
+    acts.appendChild(edit);
+    if (!pending) {
+      var del = el('button', { class: 'del-btn', type: 'button', text: '🗑️ 삭제' });
+      del.addEventListener('click', function(){ adminDeletePool(r.id, r.name || ''); });
+      acts.appendChild(del);
+    }
+    card.appendChild(acts);
+    return card;
+  }
+
+  function adminField(box, key, label, opts){
+    var wrap = el('label', { class: 'field' });
+    wrap.appendChild(el('span', { text: label }));
+    var input;
+    if (opts && opts.select) {
+      input = el('select', { id: 'adminEdit_' + key });
+      opts.select.forEach(function(o){
+        var op = el('option', { value: o, text: o });
+        input.appendChild(op);
+      });
+      input.value = (state.admin.form && state.admin.form[key]) || opts.select[0];
+    } else {
+      input = el('input', {
+        type: (opts && opts.type) || 'text', maxlength: (opts && opts.maxlength) || 60,
+        autocomplete: 'off', id: 'adminEdit_' + key,
+        placeholder: (opts && opts.placeholder) || '',
+        inputmode: (opts && opts.inputmode) || null
+      });
+      input.value = (state.admin.form && state.admin.form[key]) || '';
+    }
+    wrap.appendChild(input);
+    box.appendChild(wrap);
+    return input;
+  }
+
+  function renderAdminEdit(){
+    var f = state.admin.form || {};
+    var box = el('div', { class: 'admin-edit' });
+    box.appendChild(el('h3', { text: '✏️ 수영장 정보 수정' }));
+    adminField(box, 'name', '수영장 이름 *', { maxlength: 40 });
+    adminField(box, 'area', '지역·동네', { maxlength: 20 });
+    adminField(box, 'address', '주소', { maxlength: 70 });
+    adminField(box, 'free_swim_hours', '자유수영 시간', { maxlength: 120 });
+    adminField(box, 'fee', '입장료', { maxlength: 60 });
+    adminField(box, 'lane_length', '레인 길이', { select: ['25m', '50m', '기타'] });
+    adminField(box, 'water_type', '수질 방식', { select: ['일반 락스', '해수·인공해수', '기타'] });
+    adminField(box, 'break_time', '쉬는 시간', { maxlength: 50, placeholder: '예: 50분 수영 / 10분 휴식' });
+    adminField(box, 'lane_signs', '레인 팻말', { maxlength: 50, placeholder: '예: 초/중/상 팻말 있음' });
+    adminField(box, 'phone', '전화', { maxlength: 20, type: 'tel' });
+    adminField(box, 'naver_id', '네이버 플레이스 ID (선택)', { maxlength: 20 });
+
+    var grid = el('div', { class: 'two' });
+    var saveBox = box;
+    [['lat', '위도', '예: 37.52102'], ['lng', '경도', '예: 127.12662']].forEach(function(a){
+      var wrap = el('label', { class: 'field' });
+      wrap.appendChild(el('span', { text: a[1] }));
+      var input = el('input', {
+        type: 'text', inputmode: 'decimal', autocomplete: 'off', id: 'adminEdit_' + a[0], placeholder: a[2]
+      });
+      input.value = f[a[0]] || '';
+      wrap.appendChild(input);
+      grid.appendChild(wrap);
+    });
+    saveBox.appendChild(grid);
+
+    box.appendChild(el('p', { class: 'form-error', text: state.admin.editError || '' }));
+    var acts = el('div', { class: 'admin-actions' });
+    var save = el('button', { class: 'ok-btn', type: 'button', text: '💾 저장' });
+    var cancel = el('button', { class: 'edit-btn', type: 'button', text: '취소' });
+    save.addEventListener('click', saveAdminEdit);
+    cancel.addEventListener('click', function(){
+      state.admin.editing = null;
+      state.admin.form = null;
+      state.admin.editError = '';
+      renderAdmin();
+    });
+    acts.appendChild(save);
+    acts.appendChild(cancel);
+    box.appendChild(acts);
+    return box;
+  }
+
+  function startAdminEdit(id){
+    var r = adminFind(id);
+    if (!r) return;
+    state.admin.editing = id;
+    state.admin.editError = '';
+    state.admin.form = {
+      name: r.name || '',
+      area: r.area || '',
+      address: String(r.address || ''),
+      free_swim_hours: String(r.free_swim_hours || ''),
+      fee: String(r.fee || ''),
+      lane_length: String(r.lane_length || '25m'),
+      water_type: String(r.water_type || '일반 락스'),
+      break_time: String(r.break_time || ''),
+      lane_signs: String(r.lane_signs || ''),
+      phone: String(r.phone || ''),
+      naver_id: String(r.naver_id || ''),
+      lat: (r.lat == null ? '' : String(r.lat)),
+      lng: (r.lng == null ? '' : String(r.lng))
+    };
+    state.admin.notice = '';
+    renderAdmin();
+    var first = document.getElementById('adminEdit_name');
+    if (first) {
+      try { first.scrollIntoView({ block: 'center' }); } catch (e) {}
+      try { first.focus(); first.select(); } catch (e) {}
+    }
+  }
+
+  function saveAdminEdit(){
+    if (!state.admin.pin || state.admin.busy) return;
+    var id = state.admin.editing;
+    if (!id) return;
+    var val = function(k){
+      var n = document.getElementById('adminEdit_' + k);
+      return n ? String(n.value || '').trim() : '';
+    };
+    var name = val('name').slice(0, 40);
+    if (!name) {
+      state.admin.editError = '수영장 이름을 적어 주세요.';
+      renderAdmin();
+      return;
+    }
+    var latRaw = val('lat');
+    var lngRaw = val('lng');
+    var lat = latRaw === '' ? null : Number(latRaw);
+    var lng = lngRaw === '' ? null : Number(lngRaw);
+    if ((lat !== null && !isFinite(lat)) || (lng !== null && !isFinite(lng))) {
+      state.admin.editError = '위도·경도는 숫자로 적어 주세요.';
+      renderAdmin();
+      return;
+    }
+    var body = {
+      pin: state.admin.pin,
+      target_id: id,
+      new_name: name,
+      new_area: val('area').slice(0, 20),
+      new_address: val('address').slice(0, 70),
+      new_free_swim_hours: val('free_swim_hours').slice(0, 120),
+      new_fee: val('fee').slice(0, 60),
+      new_phone: val('phone').slice(0, 20),
+      new_lane_length: val('lane_length') || '25m',
+      new_water_type: val('water_type') || '일반 락스',
+      new_break_time: val('break_time').slice(0, 50),
+      new_lane_signs: val('lane_signs').slice(0, 50),
+      new_naver_id: val('naver_id').slice(0, 20),
+      new_lat: lat,
+      new_lng: lng
+    };
+    state.admin.form = {
+      name: body.new_name, area: body.new_area, address: body.new_address,
+      free_swim_hours: body.new_free_swim_hours, fee: body.new_fee,
+      lane_length: body.new_lane_length, water_type: body.new_water_type,
+      break_time: body.new_break_time, lane_signs: body.new_lane_signs,
+      phone: body.new_phone, naver_id: body.new_naver_id, lat: latRaw, lng: lngRaw
+    };
+    state.admin.editError = '';
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    var saved = false;
+    api('rpc/swim_admin_update_pool', { method: 'POST', body: body }).then(function(){
+      saved = true;
+      state.admin.editing = null;
+      state.admin.form = null;
+      return api('rpc/swim_admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = name + ' 수정 완료';
+      renderAdmin();
+      toast(name + ' 수정 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      if (saved) {
+        state.admin.editing = null;
+        state.admin.form = null;
+        state.admin.notice = name + ' 수정 완료 · 목록 새로고침 실패';
+        renderAdmin();
+        toast(name + ' 수정 완료');
+        return;
+      }
+      state.admin.editError = (e && e.status === 403)
+        ? 'PIN이 맞지 않아요.'
+        : ('저장하지 못했어요: ' + (e && e.message ? e.message : ''));
+      renderAdmin();
+    });
+  }
+
+  function adminDeletePool(id, name){
+    if (!state.admin.pin || state.admin.busy) return;
+    if (!confirm('“' + (name || '이 수영장') + '”를 지울까요?\n후기도 함께 사라지고 되돌릴 수 없어요.')) return;
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    var deleted = false;
+    api('rpc/swim_admin_delete_pool', { method: 'POST', body: { pin: state.admin.pin, target_id: id } }).then(function(){
+      deleted = true;
+      if (state.admin.editing === id) { state.admin.editing = null; state.admin.form = null; }
+      return api('rpc/swim_admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = (name || '수영장') + ' 삭제 완료';
+      renderAdmin();
+      toast((name || '수영장') + ' 삭제 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      state.admin.notice = deleted
+        ? (name || '수영장') + ' 삭제 완료 · 목록 새로고침 실패'
+        : ('삭제하지 못했어요: ' + (e && e.message ? e.message : ''));
+      renderAdmin();
+    });
+  }
+
+  function adminReviewCard(r){
+    var pool = findPool(r.pool_id);
+    var card = el('div', { class: 'admin-rv' });
+    var top = el('div', { class: 'rv-top' }, [
+      el('span', { class: 'lv', text: r.swimmer_level || '?' }),
+      el('span', { class: 'rv-name', text: r.nickname || '익명' }),
+      el('span', { class: 'rv-stars', text: starsText(r.rating) })
+    ]);
+    var date = fmtDate(r.updated_at);
+    if (date) top.appendChild(el('span', { class: 'rv-date', text: date }));
+    card.appendChild(top);
+    card.appendChild(el('p', {
+      text: (pool ? pool.name : r.pool_id) + (r.comment ? ' · ' + r.comment : '')
+    }));
+
+    var acts = el('div', { class: 'admin-actions' });
+    var del = el('button', { class: 'del-btn', type: 'button', text: '🗑️ 후기 삭제' });
+    del.addEventListener('click', function(){ adminDeleteReview(r.id, r.nickname || ''); });
+    acts.appendChild(del);
+    card.appendChild(acts);
+    return card;
+  }
+
+  function adminDeleteReview(reviewId, who){
+    if (!state.admin.pin || state.admin.busy) return;
+    if (!reviewId) { toast('후기 번호를 찾지 못했어요 · 새로고침 후 다시 해 주세요'); return; }
+    if (!confirm((who ? who + '님의 ' : '') + '후기를 지울까요?\n되돌릴 수 없어요.')) return;
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    api('rpc/swim_admin_delete_review', {
+      method: 'POST', body: { pin: state.admin.pin, target_review_id: reviewId }
+    }).then(function(){
+      return api('rpc/swim_admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = '후기를 지웠어요';
+      renderAdmin();
+      toast('후기 삭제 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      state.admin.notice = '후기를 지우지 못했어요: ' + (e && e.message ? e.message : '');
+      renderAdmin();
+    });
+  }
+
+  function renderAdmin(){
+    var authed = !!state.admin.pin;
+    els.adminLogin.hidden = authed;
+    els.adminPanel.hidden = !authed;
+    els.adminError.textContent = state.admin.error || '';
+    if (!authed) return;
+
+    var pending = state.admin.pending || [];
+    var approved = state.pools || [];
+    els.adminStatus.textContent = state.admin.busy
+      ? '처리 중…'
+      : (state.admin.notice || ('승인 대기 ' + pending.length + '곳 · 등록 ' + approved.length + '곳'));
+
+    clear(els.adminList);
+
+    if (state.admin.editing) els.adminList.appendChild(renderAdminEdit());
+
+    els.adminList.appendChild(el('p', { class: 'admin-sub', text: '승인 대기 ' + pending.length }));
+    if (!pending.length) {
+      els.adminList.appendChild(el('p', { class: 'rv-note', text: '대기 중인 신청이 없어요.' }));
+    } else {
+      pending.forEach(function(r){ els.adminList.appendChild(adminCard(r, true)); });
+    }
+
+    els.adminList.appendChild(el('p', { class: 'admin-sub', text: '등록된 수영장 ' + approved.length }));
+    if (!approved.length) {
+      els.adminList.appendChild(el('p', { class: 'rv-note', text: '등록된 수영장이 없어요.' }));
+    } else {
+      approved.forEach(function(r){ els.adminList.appendChild(adminCard(r, false)); });
+    }
+
+    var rvs = state.reviews || [];
+    var recent = rvs.slice(0, 20);
+    els.adminList.appendChild(el('p', { class: 'admin-sub', text: '📝 후기 관리 · 최근 ' + recent.length + '개' }));
+    if (!recent.length) {
+      els.adminList.appendChild(el('p', { class: 'rv-note', text: '아직 등록된 후기가 없어요.' }));
+    } else {
+      recent.forEach(function(r){ els.adminList.appendChild(adminReviewCard(r)); });
+    }
+  }
+
+  function adminLogin(){
+    var pin = String(els.adminPin.value || '').trim();
+    if (!pin) { els.adminError.textContent = 'PIN을 입력해 주세요.'; return; }
+    els.adminError.textContent = '';
+    var btn = document.getElementById('adminLoginBtn');
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    api('rpc/swim_admin_list_pending', { method: 'POST', body: { pin: pin } }).then(function(rows){
+      state.admin.pin = pin;
+      state.admin.pending = rows || [];
+      state.admin.error = '';
+      els.adminPin.value = '';
+      renderAdmin();
+    }).catch(function(e){
+      var msg = (e && e.message) ? String(e.message) : '';
+      var wrongPin = (e && e.status === 403) || /invalid_pin|invalid admin pin/i.test(msg);
+      els.adminError.textContent = wrongPin
+        ? 'PIN이 맞지 않아요.'
+        : ('확인하지 못했어요. ' + msg);
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = '확인';
+    });
+  }
+
+  function adminSetStatus(id, status, label){
+    if (!state.admin.pin || state.admin.busy) return;
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    api('rpc/swim_admin_set_status', {
+      method: 'POST', body: { pin: state.admin.pin, target_id: id, new_status: status }
+    }).then(function(){
+      return api('rpc/swim_admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = label + ' 완료';
+      renderAdmin();
+      toast(label + ' 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      state.admin.notice = '처리하지 못했어요: ' + (e && e.message ? e.message : '');
+      renderAdmin();
+    });
+  }
+
+  function adminRefresh(){
+    if (!state.admin.pin) return;
+    state.admin.busy = true;
+    renderAdmin();
+    api('rpc/swim_admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = '';
+      renderAdmin();
+    }).catch(function(e){
+      state.admin.busy = false;
+      state.admin.notice = '새로고침 실패: ' + (e && e.message ? e.message : '');
+      renderAdmin();
+    });
+  }
+
+  /* ================================================================
+     링크 공유
+  ================================================================ */
+  function pageUrl(){
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      return location.origin + location.pathname;
+    }
+    return CANONICAL_URL;
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function sharePage(){
+    var url = pageUrl();
+    var n = state.pools.length;
+    var data = {
+      title: '🏊 자유수영 후기 지도',
+      text: '자유수영 수영장 ' + n + '곳 — 25m·50m 레인, 수질·혼잡도·매너 후기를 한 표씩!',
+      url: url
+    };
+    if (navigator.share) {
+      try {
+        navigator.share(data).catch(function(err){
+          if (err && err.name === 'AbortError') return;
+          copyText(url).then(function(){
+            toast('링크를 복사했어요! 카톡에 붙여넣기 하세요');
+          }).catch(function(){ toast('링크: ' + url); });
+        });
+        return;
+      } catch (e) {}
+    }
+    copyText(url).then(function(){
+      toast('링크를 복사했어요! 카톡에 붙여넣기 하세요');
+    }).catch(function(){ toast('링크: ' + url); });
+  }
+
+  /* ================================================================
+     이벤트
+  ================================================================ */
+  els.list.addEventListener('click', function(e){
+    var card = e.target.closest('.card');
+    if (!card) return;
+    var id = card.dataset.id;
+    var roleEl = e.target.closest('[data-role]');
+
+    if (roleEl) {
+      var role = roleEl.dataset.role;
+
+      if (role === 'reviews') {
+        var open = !ui.showReviews[id];
+        ui.showReviews[id] = open;
+        var panel = card.querySelector('[data-panel="reviews"]');
+        if (panel) panel.hidden = !open;
+        roleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+        roleEl.classList.toggle('act', open);
+        var st = statsFor(id);
+        roleEl.textContent = '후기 ' + (st.count ? st.count : '') + (open ? ' ▴' : ' ▾');
+        return;
+      }
+
+      if (role === 'form') {
+        var wasOpen = ui.formOpen === id;
+        ui.formOpen = wasOpen ? null : id;
+        var cardsAll = els.list.querySelectorAll('.card');
+        for (var i = 0; i < cardsAll.length; i++) {
+          var cid = cardsAll[i].dataset.id;
+          var fp = cardsAll[i].querySelector('[data-panel="form"]');
+          if (fp) fp.hidden = (ui.formOpen !== cid);
+          var fb = cardsAll[i].querySelector('.card-foot [data-role="form"]');
+          if (fb) {
+            fb.classList.toggle('act', ui.formOpen === cid);
+            fb.setAttribute('aria-expanded', ui.formOpen === cid ? 'true' : 'false');
+          }
+        }
+        selectPool(id, { focus: true, scrollMap: false });
+        if (ui.formOpen === id) {
+          var input = card.querySelector('input[autocomplete="nickname"]');
+          if (input) setTimeout(function(){ try { input.focus(); } catch (err) {} }, 80);
+        }
+        return;
+      }
+
+      if (role === 'delete-review') {
+        if (confirm('내 후기를 지울까요?')) deleteReview(roleEl.dataset.pool || id);
+        return;
+      }
+    }
+
+    if (e.target.closest('a, input, button, label, select')) return;
+    selectPool(id, { focus: true, scrollMap: true });
+  });
+
+  els.filterChips.addEventListener('click', function(e){
+    var b = e.target.closest('[data-filter]');
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    var chips = els.filterChips.querySelectorAll('[data-filter]');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', chips[i] === b);
+    renderList();
+    renderSummary();
+    renderMarkers(true);
+  });
+
+  els.sortSel.addEventListener('change', function(){
+    state.sort = els.sortSel.value;
+    renderList();
+    renderSummary();
+    renderMarkers(false);
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', sharePage);
+  document.getElementById('openAdd').addEventListener('click', function(){ openSheet(true); });
+  document.getElementById('cancelAdd').addEventListener('click', closeSheet);
+  document.getElementById('saveAdd').addEventListener('click', saveNewPool);
+  document.getElementById('pinCancel').addEventListener('click', stopPinPick);
+  document.getElementById('placeSearchBtn').addEventListener('click', doPlaceSearch);
+  document.getElementById('pickBtn').addEventListener('click', startPinPick);
+  document.getElementById('pickBtn2').addEventListener('click', startPinPick);
+  document.getElementById('retryBtn').addEventListener('click', function(){ loadData(); });
+  document.getElementById('openAdmin').addEventListener('click', openAdmin);
+
+  /* ================================================================
+     홈 화면에 추가 (안드로이드 1클릭 / 아이폰 안내)
+  ================================================================ */
+  var installBtn = document.getElementById('installBtn');
+  var installTip = document.getElementById('installTip');
+  var deferredPrompt = null;
+
+  function isStandalone(){
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+
+  function showInstallTip(){
+    if (installTip) installTip.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn && !isStandalone()) installBtn.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', function(){
+    deferredPrompt = null;
+    if (installBtn) installBtn.hidden = true;
+  });
+
+  if (installBtn) {
+    if (!isStandalone()) installBtn.hidden = false;
+    installBtn.addEventListener('click', function(){
+      if (deferredPrompt) {
+        var p = deferredPrompt;
+        deferredPrompt = null;
+        p.prompt();
+        if (p.userChoice && p.userChoice.then) {
+          p.userChoice.then(function(choice){
+            if (choice && choice.outcome === 'accepted') installBtn.hidden = true;
+          }).catch(function(){});
+        }
+        return;
+      }
+      showInstallTip();
+    });
+  }
+
+  if (installTip) {
+    installTip.addEventListener('click', function(e){ if (e.target === installTip) installTip.hidden = true; });
+  }
+  document.getElementById('installTipClose').addEventListener('click', function(){ if (installTip) installTip.hidden = true; });
+
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('./sw.js').catch(function(){}); } catch (e) {}
+  }
+
+  document.getElementById('adminLoginBtn').addEventListener('click', adminLogin);
+  document.getElementById('adminCancel').addEventListener('click', closeAdmin);
+  document.getElementById('adminClose').addEventListener('click', closeAdmin);
+  document.getElementById('adminRefresh').addEventListener('click', adminRefresh);
+  document.getElementById('adminLogout').addEventListener('click', function(){
+    state.admin.pin = '';
+    state.admin.pending = null;
+    state.admin.notice = '';
+    renderAdmin();
+  });
+  els.adminPin.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); adminLogin(); }
+  });
+  els.placeQuery.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); doPlaceSearch(); }
+  });
+
+  els.backdrop.addEventListener('click', function(){
+    if (els.adminSheet.classList.contains('open')) closeAdmin();
+    else closeSheet();
+  });
+
+  [els.newName, els.newSubmitter, els.placeQuery, els.newArea, els.newAddress, els.newHours, els.newFee,
+   els.newBreak, els.newSigns, els.newPhone].forEach(function(input, idx, arr){
+    input.addEventListener('keydown', function(e){
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (idx < arr.length - 1) arr[idx + 1].focus();
+      else saveNewPool();
+    });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (installTip && !installTip.hidden) installTip.hidden = true;
+      else if (els.adminSheet.classList.contains('open')) closeAdmin();
+      else if (els.sheet.classList.contains('open')) closeSheet();
+      else if (ui.pinForNew) stopPinPick();
+    }
+  });
+
+  window.addEventListener('hashchange', function(){
+    var id = '';
+    try { id = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (e) {}
+    if (id && findPool(id) && id !== ui.selected) selectPool(id, { focus: true });
+  });
+
+  /* 카톡·문자로 들어와 다른 앱을 다녀온 뒤 돌아오면 최신 후기를 다시 불러온다 */
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && !els.sheet.classList.contains('open') && !els.adminSheet.classList.contains('open')) loadData();
+  });
+
+  /* ================================================================
+     시작
+  ================================================================ */
+  function boot(){
+    loadPrefs();
+    if (isInAppBrowser()) document.getElementById('inappNote').hidden = false;
+
+    var last = '';
+    try { last = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (e) {}
+    ui.selected = last || null;
+
+    renderAll();
+    initMap();
+    loadData().then(function(){
+      if (ui.selected && location.hash) setTimeout(function(){ focusOn(findPool(ui.selected)); }, 400);
+    });
+
+    if (typeof window.L === 'undefined' && !window.__leafletFailed) {
+      setTimeout(function(){ if (!map) mapFallback(); }, 2500);
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="자유수영 후기 지도">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B3A5C"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sea)"/>
+  <circle cx="32" cy="19" r="5" fill="#C9F4FF"/>
+  <path d="M12 38c4.6 0 4.6-3.4 9.2-3.4S25.8 38 30.4 38s4.6-3.4 9.2-3.4S44.2 38 48.8 38s4.6-3.4 5.2-3.4" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M12 49c4.6 0 4.6-3.4 9.2-3.4S25.8 49 30.4 49s4.6-3.4 9.2-3.4S44.2 49 48.8 49s4.6-3.4 5.2-3.4" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <path d="M20 32l7-6 5 6 6-8" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
