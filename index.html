@@ -80,6 +80,95 @@
   .go{flex:0 0 auto; color:var(--ink-soft); font-size:18px}
   footer{margin-top:26px; color:var(--ink-soft); font-size:12.5px; text-align:center; line-height:1.6}
   footer a{color:inherit}
+  footer p{margin:0}
+  .stats-open{
+    display:inline-flex; align-items:center; gap:5px;
+    margin:0 0 14px;
+    padding:8px 14px;
+    font:inherit; font-size:12.5px; font-weight:600;
+    color:var(--ink-soft);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:999px;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .stats-open:active{transform:scale(.98)}
+
+  /* ---------- 방문자 통계 ---------- */
+  .stats-backdrop{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    padding:18px;
+    background:rgba(10,16,13,.55);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+  }
+  .stats-backdrop[hidden]{display:none}
+  .stats-modal{
+    width:100%; max-width:460px;
+    max-height:calc(100dvh - 36px); overflow:auto;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.28);
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  .stats-head{display:flex; align-items:center; gap:10px; margin-bottom:4px}
+  .stats-head h2{margin:0; font-size:17px; letter-spacing:-.01em}
+  .stats-x{
+    margin-left:auto; width:32px; height:32px; flex:0 0 auto;
+    display:grid; place-items:center;
+    font-size:15px; color:var(--ink-soft);
+    background:var(--bg); border:1px solid var(--line); border-radius:50%;
+    cursor:pointer;
+  }
+  .stats-sub{margin:6px 0 14px; font-size:12px; color:var(--ink-soft)}
+  .stats-field{display:block; margin:0 0 10px}
+  .stats-field span{display:block; font-size:12px; color:var(--ink-soft); margin-bottom:5px}
+  .stats-field input{
+    width:100%; padding:11px 12px;
+    font:inherit; font-size:15px; letter-spacing:.12em;
+    color:var(--ink); background:var(--bg);
+    border:1px solid var(--line); border-radius:11px;
+  }
+  .stats-field input:focus{outline:2px solid var(--green); outline-offset:1px}
+  .stats-err{margin:0 0 10px; min-height:16px; font-size:12px; color:#B4453A}
+  .stats-btn{
+    width:100%; padding:12px;
+    font:inherit; font-size:14.5px; font-weight:700;
+    color:#fff; background:var(--green); border:0; border-radius:12px;
+    cursor:pointer;
+  }
+  .stats-btn:disabled{opacity:.6}
+  .stats-totals{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:14px}
+  .stats-cell{
+    padding:9px 4px 10px; text-align:center;
+    background:var(--bg); border:1px solid var(--line); border-radius:12px;
+  }
+  .stats-cell b{display:block; font-size:17px; line-height:1.2; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+  .stats-cell span{display:block; margin-top:3px; font-size:10.5px; color:var(--ink-soft)}
+  .stats-h{margin:16px 0 6px; font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--ink-soft)}
+  .stats-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  table.stats-table{width:100%; border-collapse:collapse; font-size:12px}
+  table.stats-table th,
+  table.stats-table td{padding:6px 5px; border-bottom:1px solid var(--line); white-space:nowrap}
+  table.stats-table th{font-size:10.5px; font-weight:700; color:var(--ink-soft); text-align:right}
+  table.stats-table th:first-child,
+  table.stats-table td:first-child{text-align:left; color:var(--ink-soft)}
+  table.stats-table td{text-align:right; font-variant-numeric:tabular-nums}
+  table.stats-table tr.total td{font-weight:700; color:var(--ink)}
+  table.stats-table tr.today td{color:var(--green); font-weight:700}
+  table.stats-table td.name{color:var(--ink)}
+  .stats-note{margin:12px 0 0; font-size:11px; color:var(--ink-soft); line-height:1.5}
+  .stats-foot{display:flex; gap:8px; margin-top:14px}
+  .stats-foot button{
+    flex:1; padding:10px;
+    font:inherit; font-size:13px; font-weight:600;
+    color:var(--ink-soft); background:var(--bg);
+    border:1px solid var(--line); border-radius:11px;
+    cursor:pointer;
+  }
 </style>
 </head>
 <body>
@@ -119,9 +208,313 @@
   </div>
 
   <footer>
-    김밥·자유수영 지도 기록은 공용 서버에 쌓여요 · 그 외는 내 브라우저에만 저장됩니다<br>
-    <a href="https://github.com/lns9993-sudo/Namusiki">GitHub</a>
+    <button class="stats-open" id="statsOpen" type="button">📊 방문자 통계 (관리자)</button>
+    <p>김밥·자유수영 지도 기록은 공용 서버에 쌓여요 · 그 외는 내 브라우저에만 저장됩니다<br>
+    <a href="https://github.com/lns9993-sudo/Namusiki">GitHub</a></p>
   </footer>
 </main>
+
+<div class="stats-backdrop" id="statsBackdrop" hidden>
+  <div class="stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <div class="stats-head">
+      <h2 id="statsTitle">📊 방문자 통계</h2>
+      <button class="stats-x" id="statsClose" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div id="statsLogin">
+      <p class="stats-sub">관리자 PIN을 넣으면 사이트별 방문자 수가 보여요.</p>
+      <label class="stats-field">
+        <span>관리자 PIN</span>
+        <input id="statsPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      </label>
+      <p class="stats-err" id="statsError" role="alert"></p>
+      <button class="stats-btn" id="statsLoginBtn" type="button">확인</button>
+    </div>
+
+    <div id="statsBody" hidden>
+      <p class="stats-sub" id="statsDate"></p>
+      <div class="stats-totals" id="statsTotals"></div>
+      <p class="stats-h">사이트별</p>
+      <table class="stats-table" id="statsSites"></table>
+      <p class="stats-h">최근 7일</p>
+      <div class="stats-scroll"><table class="stats-table" id="statsDaily"></table></div>
+      <p class="stats-note">같은 기기에서는 하루에 한 번만 세요(한국 시간 기준). 페이지를 새로 고쳐도 늘지 않아요.</p>
+      <div class="stats-foot">
+        <button id="statsRefresh" type="button">새로고침</button>
+        <button id="statsLogout" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================================================================
+     방문자 집계 (하루 1회)
+  ================================================================ */
+  var SUPABASE_URL = 'https://znvjpsckjktmlindnajf.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_x_MQ9SHxyEGaVok9etpr9Q_zIpbhWem';
+  var SITE = 'hub';
+
+  function uid(){
+    try{
+      var k = 'namusiki_uid', v = localStorage.getItem(k);
+      if(!v){
+        v = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    }catch(e){
+      return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  function kstToday(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function rpc(fn, body){
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      return res.text().then(function(txt){
+        var data = null;
+        try{ data = txt ? JSON.parse(txt) : null; }catch(e){}
+        if(!res.ok){
+          var err = new Error((data && data.message) || ('HTTP ' + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  (function recordVisit(){
+    var key = 'namusiki_v_' + SITE + '_' + kstToday();
+    try{
+      if(localStorage.getItem(key)) return;
+    }catch(e){}
+    rpc('record_visit', { p_site: SITE, p_visitor_id: uid() }).then(function(){
+      try{ localStorage.setItem(key, '1'); }catch(e){}
+    }).catch(function(){ /* 조용히 무시 */ });
+  })();
+
+  /* ================================================================
+     관리자 방문자 통계
+  ================================================================ */
+  var SITES = [
+    { k: 'traders-discount', name: '트더스모아', emoji: '🛒' },
+    { k: 'gimbap-map',       name: '김밥지도',   emoji: '🍙' },
+    { k: 'swim-map',         name: '자유수영',   emoji: '🏊' },
+    { k: 'hub',              name: '허브',       emoji: '🏠' }
+  ];
+
+  var backdrop = document.getElementById('statsBackdrop');
+  var loginBox = document.getElementById('statsLogin');
+  var bodyBox  = document.getElementById('statsBody');
+  var pinInput = document.getElementById('statsPin');
+  var errBox   = document.getElementById('statsError');
+  var loginBtn = document.getElementById('statsLoginBtn');
+  var dateBox  = document.getElementById('statsDate');
+  var totalsBox = document.getElementById('statsTotals');
+  var sitesTable = document.getElementById('statsSites');
+  var dailyTable = document.getElementById('statsDaily');
+
+  var savedPin = '';
+
+  function num(n){
+    var v = Number(n || 0);
+    return isNaN(v) ? '0' : v.toLocaleString('ko-KR');
+  }
+
+  function shortDate(iso){
+    var p = String(iso || '').split('-');
+    if(p.length !== 3) return iso || '';
+    return Number(p[1]) + '/' + Number(p[2]);
+  }
+
+  function openStats(){
+    backdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if(savedPin){
+      load(savedPin);
+    }else{
+      bodyBox.hidden = true;
+      loginBox.hidden = false;
+      errBox.textContent = '';
+      setTimeout(function(){ try{ pinInput.focus(); }catch(e){} }, 60);
+    }
+  }
+
+  function closeStats(){
+    backdrop.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function load(pin){
+    errBox.textContent = '';
+    loginBtn.disabled = true;
+    loginBtn.textContent = '확인 중…';
+    rpc('admin_visit_stats', { p_pin: pin }).then(function(data){
+      savedPin = pin;
+      render(data || {});
+      loginBox.hidden = true;
+      bodyBox.hidden = false;
+    }).catch(function(e){
+      savedPin = '';
+      bodyBox.hidden = true;
+      loginBox.hidden = false;
+      var msg = (e && e.message) ? String(e.message) : '';
+      var wrongPin = (e && (e.status === 403 || e.status === 401)) || /invalid admin pin|invalid_pin/i.test(msg);
+      errBox.textContent = wrongPin
+        ? 'PIN이 맞지 않아요.'
+        : ('확인하지 못했어요. ' + msg);
+      try{ pinInput.focus(); }catch(err){}
+    }).then(function(){
+      loginBtn.disabled = false;
+      loginBtn.textContent = '확인';
+    });
+  }
+
+  function render(data){
+    var today = data.today || kstToday();
+    var sites = data.sites || {};
+    var total = data.total || {};
+    dateBox.textContent = today + ' 오늘 기준 · 한국 시간';
+
+    // 합계 카드
+    totalsBox.textContent = '';
+    [
+      { label: '오늘', v: total.today },
+      { label: '어제', v: total.yesterday },
+      { label: '최근 7일', v: total.week },
+      { label: '누적', v: total.total }
+    ].forEach(function(it){
+      var cell = document.createElement('div');
+      cell.className = 'stats-cell';
+      var b = document.createElement('b');
+      b.textContent = num(it.v);
+      var s = document.createElement('span');
+      s.textContent = it.label;
+      cell.appendChild(b);
+      cell.appendChild(s);
+      totalsBox.appendChild(cell);
+    });
+
+    // 사이트별 표
+    sitesTable.textContent = '';
+    var thead = document.createElement('thead');
+    var htr = document.createElement('tr');
+    ['사이트', '오늘', '어제', '7일', '누적'].forEach(function(t, i){
+      var th = document.createElement('th');
+      th.textContent = t;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    sitesTable.appendChild(thead);
+
+    var tb = document.createElement('tbody');
+    SITES.forEach(function(site){
+      var d = sites[site.k] || {};
+      var tr = document.createElement('tr');
+      var td0 = document.createElement('td');
+      td0.className = 'name';
+      td0.textContent = site.emoji + ' ' + site.name;
+      tr.appendChild(td0);
+      [d.today, d.yesterday, d.week, d.total].forEach(function(v){
+        var td = document.createElement('td');
+        td.textContent = num(v);
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    var trT = document.createElement('tr');
+    trT.className = 'total';
+    var t0 = document.createElement('td');
+    t0.textContent = '전체';
+    trT.appendChild(t0);
+    [total.today, total.yesterday, total.week, total.total].forEach(function(v){
+      var td = document.createElement('td');
+      td.textContent = num(v);
+      trT.appendChild(td);
+    });
+    tb.appendChild(trT);
+    sitesTable.appendChild(tb);
+
+    // 최근 7일 표
+    dailyTable.textContent = '';
+    var dhead = document.createElement('thead');
+    var dhtr = document.createElement('tr');
+    ['날짜', '전체'].concat(SITES.map(function(s){ return s.emoji; })).forEach(function(t){
+      var th = document.createElement('th');
+      th.textContent = t;
+      if(t !== '날짜') th.title = '';
+      dhtr.appendChild(th);
+    });
+    // 이모지 머리글에 사이트 이름 툴팁
+    for(var i = 0; i < SITES.length; i++){
+      dhtr.children[i + 2].title = SITES[i].name;
+    }
+    dhead.appendChild(dhtr);
+    dailyTable.appendChild(dhead);
+
+    var dtb = document.createElement('tbody');
+    (data.daily || []).forEach(function(day){
+      var tr = document.createElement('tr');
+      if(day.date === today) tr.className = 'today';
+      var d0 = document.createElement('td');
+      d0.textContent = shortDate(day.date) + (day.date === today ? ' (오늘)' : '');
+      tr.appendChild(d0);
+      var dt = document.createElement('td');
+      dt.textContent = num(day.total);
+      tr.appendChild(dt);
+      var ds = day.sites || {};
+      SITES.forEach(function(site){
+        var td = document.createElement('td');
+        td.textContent = num(ds[site.k]);
+        tr.appendChild(td);
+      });
+      dtb.appendChild(tr);
+    });
+    dailyTable.appendChild(dtb);
+  }
+
+  document.getElementById('statsOpen').addEventListener('click', openStats);
+  document.getElementById('statsClose').addEventListener('click', closeStats);
+  document.getElementById('statsLogout').addEventListener('click', function(){
+    savedPin = '';
+    closeStats();
+  });
+  document.getElementById('statsRefresh').addEventListener('click', function(){
+    if(savedPin) load(savedPin);
+  });
+  backdrop.addEventListener('click', function(e){
+    if(e.target === backdrop) closeStats();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !backdrop.hidden) closeStats();
+  });
+
+  loginBtn.addEventListener('click', function(){
+    var pin = String(pinInput.value || '').trim();
+    if(!pin){ errBox.textContent = 'PIN을 입력해 주세요.'; return; }
+    pinInput.value = '';
+    load(pin);
+  });
+  pinInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); loginBtn.click(); }
+  });
+})();
+</script>
 </body>
 </html>

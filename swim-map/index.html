@@ -775,6 +775,7 @@
 
   <div id="adminPanel" hidden>
     <p class="admin-status" id="adminStatus"></p>
+    <div class="admin-visit" id="adminVisitStats" hidden></div>
     <div class="admin-list" id="adminList"></div>
     <div class="sheet-actions">
       <button class="ghost" id="adminRefresh" type="button">새로고침</button>
@@ -2776,6 +2777,7 @@
       state.admin.error = '';
       els.adminPin.value = '';
       renderAdmin();
+      if (window.__namusikiVisitStats) window.__namusikiVisitStats(pin);
     }).catch(function(e){
       var msg = (e && e.message) ? String(e.message) : '';
       var wrongPin = (e && e.status === 403) || /invalid_pin|invalid admin pin/i.test(msg);
@@ -3152,6 +3154,120 @@
   }
 
   boot();
+})();
+</script>
+<style>
+  /* ---------- 방문자 통계 ---------- */
+  .admin-visit{
+    margin:10px 0 0; padding:9px 12px 10px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    font-size:12px; color:var(--ink-2); line-height:1.55;
+  }
+  .admin-visit b{display:block; font-size:13.5px; color:var(--ink); letter-spacing:-.01em}
+</style>
+<script>
+(function(){
+  'use strict';
+  var SUPABASE_URL = 'https://znvjpsckjktmlindnajf.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_x_MQ9SHxyEGaVok9etpr9Q_zIpbhWem';
+  var SITE = 'swim-map';
+
+  function uid(){
+    try{
+      var k = 'namusiki_uid', v = localStorage.getItem(k);
+      if(!v){
+        v = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    }catch(e){
+      return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  function kstToday(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function rpc(fn, body){
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      return res.text().then(function(txt){
+        var data = null;
+        try{ data = txt ? JSON.parse(txt) : null; }catch(e){}
+        if(!res.ok){
+          var err = new Error((data && data.message) || ('HTTP ' + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  (function recordVisit(){
+    var key = 'namusiki_v_' + SITE + '_' + kstToday();
+    try{
+      if(localStorage.getItem(key)) return;
+    }catch(e){}
+    rpc('record_visit', { p_site: SITE, p_visitor_id: uid() }).then(function(){
+      try{ localStorage.setItem(key, '1'); }catch(e){}
+    }).catch(function(){ /* 조용히 무시 */ });
+  })();
+
+  var box = document.getElementById('adminVisitStats');
+  var lastPin = '';
+
+  function num(n){
+    var v = Number(n || 0);
+    return isNaN(v) ? '0' : v.toLocaleString('ko-KR');
+  }
+
+  function render(d){
+    if(!box) return;
+    var t = ((d && d.sites) || {})[SITE] || {};
+    box.textContent = '';
+    var b = document.createElement('b');
+    b.textContent = '📊 오늘 방문자 ' + num(t.today) + '명';
+    var line = document.createElement('span');
+    line.textContent = '어제 ' + num(t.yesterday) + ' · 최근 7일 ' + num(t.week) + ' · 누적 ' + num(t.total);
+    box.appendChild(b);
+    box.appendChild(line);
+    box.hidden = false;
+  }
+
+  window.__namusikiVisitStats = function(pin){
+    if(!box || !pin) return;
+    lastPin = pin;
+    box.textContent = '방문자 수 불러오는 중…';
+    box.hidden = false;
+    rpc('admin_visit_stats', { p_pin: pin }).then(render).catch(function(){
+      box.hidden = true;
+      box.textContent = '';
+    });
+  };
+
+  var refresh = document.getElementById('adminRefresh');
+  if(refresh){
+    refresh.addEventListener('click', function(){
+      if(lastPin) window.__namusikiVisitStats(lastPin);
+    });
+  }
+  var logout = document.getElementById('adminLogout');
+  if(logout){
+    logout.addEventListener('click', function(){
+      lastPin = '';
+      if(box){ box.hidden = true; box.textContent = ''; }
+    });
+  }
 })();
 </script>
 </body>
