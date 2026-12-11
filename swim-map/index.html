@@ -1859,7 +1859,7 @@
 
   /* Nominatim 이 비어 있을 때 쓰는 두 번째 장소 검색 (Photon, 한국 결과만) */
   function searchPhoton(q){
-    var url = 'https://photon.komoot.io/api/?limit=6&q=' + encodeURIComponent(q);
+    var url = 'https://photon.komoot.io/api/?limit=6&lang=default&q=' + encodeURIComponent(q);
     return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
