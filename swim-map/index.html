@@ -1264,8 +1264,8 @@
     var wrap = el('div', { class: 'card-badges' });
     wrap.appendChild(el('span', { class: 'b lane', text: pool.lane_length }));
     wrap.appendChild(el('span', { class: 'b', text: '💧 ' + (water ? water.value : '수질 정보 없음') }));
-    wrap.appendChild(el('span', { class: 'b', text: '⏱ ' + pool.break_time, attrs: { title: pool.break_time } }));
-    wrap.appendChild(el('span', { class: 'b', text: '🪧 ' + pool.lane_signs, attrs: { title: pool.lane_signs } }));
+    wrap.appendChild(el('span', { class: 'b', text: '⏱ ' + (pool.break_time === '정보 없음' ? '쉬는 시간 정보 없음' : pool.break_time), attrs: { title: pool.break_time } }));
+    wrap.appendChild(el('span', { class: 'b', text: '🪧 ' + (pool.lane_signs === '정보 없음' ? '레인 팻말 정보 없음' : pool.lane_signs), attrs: { title: pool.lane_signs } }));
     if (pool.fee) wrap.appendChild(el('span', { class: 'b', text: '💳 ' + pool.fee, attrs: { title: pool.fee } }));
     if (pool.water_type && pool.water_type !== '일반 락스') wrap.appendChild(el('span', { class: 'b', text: '🌊 ' + pool.water_type }));
     return wrap;
@@ -2561,9 +2561,11 @@
     state.filter = b.dataset.filter;
     var chips = els.filterChips.querySelectorAll('[data-filter]');
     for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', chips[i] === b);
-    renderList();
-    renderSummary();
+    var shown = filteredPools();
+    if (shown.length && !shown.some(function(p){ return p.id === ui.selected; })) ui.selected = shown[0].id;
+    renderAll();
     renderMarkers(true);
+    paintMarkerStates();
   });
 
   els.sortSel.addEventListener('change', function(){
