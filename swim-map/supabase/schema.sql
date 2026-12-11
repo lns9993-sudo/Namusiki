@@ -26,6 +26,9 @@ create table if not exists public.swim_pools (
   created_at      timestamptz not null default now()
 );
 
+-- 목록 노출 순서 (작을수록 먼저). 새로 신청된 수영장은 100 으로 뒤에 붙습니다.
+alter table public.swim_pools add column if not exists sort_order int not null default 100;
+
 create table if not exists public.swim_reviews (
   id            bigint generated always as identity primary key,
   pool_id       text not null references public.swim_pools(id) on delete cascade,
@@ -252,28 +255,29 @@ revoke execute on function public.admin_ok(text) from public, anon, authenticate
 /* ---------------- 기본 수영장 3곳 ---------------- */
 -- 자유수영 시간·요금은 2026-12-11 각 시설 공식 안내와 수영장 안내 사이트에서 확인한 값입니다.
 insert into public.swim_pools (id, name, area, address, free_swim_hours, fee, phone,
-  lane_length, water_type, break_time, lane_signs, naver_id, lat, lng, status, submitted_by)
+  lane_length, water_type, break_time, lane_signs, naver_id, lat, lng, status, submitted_by, sort_order)
 values
   ('pyeonghwa', '평화스포웰빙 수영장', '서초·남부터미널', '서울 서초구 서초동 1451-34',
    '월·수·금 12:00~18:00 · 화·목 06:00~21:30 · 공휴일 09:00~18:30 (일요일 휴무)',
    '성인 20,000원 · 어린이(초등) 15,000원 (1회)', '02-2258-8600',
    '25m', '일반 락스', '정보 없음', '정보 없음', null,
-   37.4828087, 127.0126974, 'approved', '운영자'),
+   37.4828087, 127.0126974, 'approved', '운영자', 1),
   ('gangseo-olympic', '강서구민올림픽체육센터 수영장', '강서·화곡', '서울 강서구 화곡로65길 62',
    '월·수·금 08:00·12:00·18:00·21:00 / 화·목 08:00·12:00·18:00 (각 50분) · 토 07:00~08:50·09:50~11:40·13:00~14:50 (일요일·공휴일 휴관)',
    '성인 3,500원 (평일) · 7,000원 (토요일)', '02-3661-1999',
    '25m', '일반 락스', '회차 사이 10분 휴식', '정보 없음', null,
-   37.5597020, 126.8505982, 'approved', '운영자'),
+   37.5597020, 126.8505982, 'approved', '운영자', 2),
   ('olympic-park', '올림픽수영장', '송파·올림픽공원', '서울 송파구 올림픽로 424',
    '월~금 13:00·18:00·19:00·21:00 (각 50분) · 토·일·공휴일 1부 09:00~12:50 / 2부 14:00~17:50',
    '비회원 성인 7,000원 · 초중고 6,000원 (당월 회원 1,000원 할인)', '02-2180-3743',
    '50m', '일반 락스', '매시 50분~정각 퇴수·휴식', '수준별 레인 (기초·초급·중급·상급·연수)', null,
-   37.5210190, 127.1266223, 'approved', '운영자')
+   37.5210190, 127.1266223, 'approved', '운영자', 3)
 on conflict (id) do update set
   name = excluded.name, area = excluded.area, address = excluded.address,
   free_swim_hours = excluded.free_swim_hours, fee = excluded.fee, phone = excluded.phone,
   lane_length = excluded.lane_length, water_type = excluded.water_type,
   break_time = excluded.break_time, lane_signs = excluded.lane_signs,
-  naver_id = excluded.naver_id, lat = excluded.lat, lng = excluded.lng, status = 'approved';
+  naver_id = excluded.naver_id, lat = excluded.lat, lng = excluded.lng,
+  status = 'approved', sort_order = excluded.sort_order;
 
 notify pgrst, 'reload schema';

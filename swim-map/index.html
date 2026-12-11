@@ -1011,7 +1011,7 @@
   function loadData(){
     state.loading = true;
     renderAll();
-    var poolsReq = api('swim_pools?select=id,name,area,address,free_swim_hours,fee,phone,lane_length,water_type,break_time,lane_signs,naver_id,lat,lng,submitted_by,created_at&status=eq.approved&order=created_at.asc');
+    var poolsReq = api('swim_pools?select=id,name,area,address,free_swim_hours,fee,phone,lane_length,water_type,break_time,lane_signs,naver_id,lat,lng,submitted_by,created_at&status=eq.approved&order=sort_order.asc,created_at.asc');
     var reviewsReq = api('swim_reviews?select=id,pool_id,voter_id,nickname,swimmer_level,rating,water_quality,crowdedness,manner,comment,updated_at&order=updated_at.desc');
     return Promise.all([poolsReq, reviewsReq]).then(function(res){
       state.pools = (res[0] || []).map(decorate);
@@ -1342,7 +1342,7 @@
     var row = el('div', { class: 'rv' + (isMine ? ' mine' : '') });
     var lv = levelInfo(r.swimmer_level);
     var top = el('div', { class: 'rv-top' }, [
-      el('span', { class: 'lv', text: (lv ? lv.emoji + ' ' : '') + (r.swimmer_level || '레벨 미상') }),
+      el('span', { class: 'lv', text: (lv ? lv.emoji + ' ' : '') + (lv ? r.swimmer_level + ' · ' + lv.desc : (r.swimmer_level || '레벨 미상')) }),
       el('span', { class: 'rv-name', text: (r.nickname || '익명') + (isMine ? ' (나)' : '') }),
       el('span', { class: 'rv-stars', text: starsText(r.rating), attrs: { 'aria-label': '별점 ' + r.rating + '점' } })
     ]);
@@ -1591,7 +1591,7 @@
     if (mine) {
       score.appendChild(el('span', { class: 'pill', text: '내 표' }));
       score.appendChild(el('span', { class: 'big', text: starsText(mine.rating) }));
-      score.appendChild(el('span', { text: mine.swimmer_level }));
+      score.appendChild(el('span', { text: levelLabel(mine.swimmer_level) }));
     }
     els.placeInfo.appendChild(score);
 
