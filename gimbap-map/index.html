@@ -2095,6 +2095,11 @@
     if (id && findShop(id) && id !== ui.selected) selectShop(id, { focus: true });
   });
 
+  /* 카톡·문자로 들어와 다른 앱을 다녀온 뒤 돌아오면 최신 리뷰를 다시 불러온다 */
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && !els.sheet.classList.contains('open') && !els.adminSheet.classList.contains('open')) loadData();
+  });
+
   /* ================================================================
      시작
   ================================================================ */
