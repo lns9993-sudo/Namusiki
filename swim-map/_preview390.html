@@ -16,6 +16,7 @@
 <div class="col">
   <p class="cap">390 × 844</p>
   <iframe id="f" src="./index.html" title="390px 미리보기"></iframe>
+  <p class="cap" id="dbg">진단…</p>
 </div>
 <script>
   window.__errs = [];
@@ -37,8 +38,19 @@
       }
     } catch (e) { window.__errs.push('hook fail: ' + e.message); }
   }
-  f.addEventListener('load', function(){ hook(); setTimeout(hook, 400); });
+  f.addEventListener('load', function(){ hook(); setTimeout(hook, 400); setTimeout(report, 800); });
   hook();
+  function report(){
+    try {
+      var w = f.contentWindow;
+      var nick = w.localStorage.getItem('swimmap.nickname.v1');
+      var d = w.document;
+      document.getElementById('dbg').textContent =
+        'innerW=' + w.innerWidth + ' scrollW=' + d.documentElement.scrollWidth +
+        ' | nick=' + JSON.stringify(nick) +
+        ' | errs=' + JSON.stringify((window.__errs || []).slice(0, 6));
+    } catch (e) { document.getElementById('dbg').textContent = 'report fail: ' + e.message; }
+  }
 </script>
 </body>
 </html>
