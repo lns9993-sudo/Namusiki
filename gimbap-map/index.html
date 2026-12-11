@@ -447,6 +447,7 @@
   .nick-row b{color:var(--ink)}
   .nick-row button{font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
   .sr-item .sr-area{display:inline-block;margin-top:4px;font-style:normal;font-size:10px;font-weight:700;color:var(--seaweed);background:var(--pickle-soft);border-radius:999px;padding:2px 7px}
+  .search-first + .search-results + .search-hint{margin-bottom:12px}
   .form-field[hidden],.nick-row[hidden]{display:none}
 
   .toast{
@@ -1990,13 +1991,13 @@
       var si = String(a.city || a.town || a.municipality || '').trim();
       var gu = String(a.city_district || a.borough || a.district || a.county || '').trim();
       var dong = String(a.suburb || a.neighbourhood || a.quarter || a.village || a.hamlet || a.residential || a.locality || '').trim();
-      var base = '';
+      var base = '', fromGu = false;
       if (si && /시$/.test(si) && !/(특별시|광역시|특별자치시)$/.test(si)) base = si.replace(/\s*시$/, '');
-      else if (gu) base = gu.replace(/\s*(구|군)$/, '');
+      else if (gu) { base = gu.replace(/\s*(구|군)$/, ''); fromGu = /구$/.test(gu); }
       else if (si) base = si.replace(/\s*(특별시|광역시|특별자치시|시)$/, '');
       if (!dong && gu && base !== gu.replace(/\s*(구|군)$/, '')) dong = gu.replace(/\s*(구|군)$/, '');
-      /* 시/구 없이 동 이름이 바로 온 경우(예: 서울 정릉3동)는 그 하나만 쓴다 */
-      if (/(동|읍|면)$/.test(base)) dong = '';
+      /* 시/구 없이 동 이름이 바로 온 경우(예: 서울 정릉3동)는 그 하나만 쓴다 — 강동·성동 같은 구 이름은 제외 */
+      if (!fromGu && /(동|읍|면)$/.test(base)) dong = '';
       if (base && dong && base === dong) base = '';
       var out = [base, dong].filter(Boolean).join(' ').trim();
       if (out) return out.slice(0, 20);
