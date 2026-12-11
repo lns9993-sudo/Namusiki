@@ -155,6 +155,37 @@ begin
   return json_build_object('ok', true, 'id', target_id);
 end $$;
 
+-- 관리자 화면에서 가게 정보를 고치는 함수. 빈 값으로 보낸 칸은 지우고(NULL 이면 그대로 둡니다),
+-- 이름만은 비워도 기존 이름을 유지합니다.
+create or replace function public.admin_update_shop(
+  pin text,
+  target_id text,
+  new_name text,
+  new_area text,
+  new_address text,
+  new_hours text,
+  new_phone text,
+  new_lat double precision,
+  new_lng double precision
+) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.admin_ok(pin) then
+    raise exception 'invalid admin pin' using errcode = '28000';
+  end if;
+  update public.shops
+  set
+    name = coalesce(nullif(trim(new_name), ''), name),
+    area = coalesce(trim(new_area), area),
+    address = coalesce(trim(new_address), address),
+    hours = coalesce(trim(new_hours), hours),
+    phone = coalesce(trim(new_phone), phone),
+    lat = new_lat,
+    lng = new_lng
+  where id = target_id;
+end;
+$$;
+
 -- 최초 1회만 PIN 을 심는 함수. 이미 PIN 이 있으면 아무것도 하지 않습니다.
 create or replace function public.admin_init_pin(pin text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
@@ -173,6 +204,7 @@ end $$;
 grant execute on function public.admin_list_pending(text)         to anon, authenticated;
 grant execute on function public.admin_set_shop_status(text,text,text) to anon, authenticated;
 grant execute on function public.admin_delete_shop(text,text)     to anon, authenticated;
+grant execute on function public.admin_update_shop(text, text, text, text, text, text, text, double precision, double precision) to anon, authenticated;
 grant execute on function public.admin_init_pin(text)             to anon, authenticated;
 
 -- PIN 대입을 시도할 수 있는 admin_ok 는 anon 에게 열지 않습니다.

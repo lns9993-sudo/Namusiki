@@ -42,8 +42,14 @@
 
 ## 관리자
 
-앱 아래 **🔒 관리자** → PIN 입력 → 대기 중인 신청을 ✅ 승인 / ❌ 거절.
-PIN 은 이 저장소에 없고 볼트(`GIMBAP_ADMIN_PIN`)에만 있습니다. 바꾸고 싶으면 말씀해 주세요.
+앱 아래 **🔒 관리자** → PIN 입력 →
+
+- **승인 대기**: ✅ 승인 / ❌ 거절 / ✏️ 수정
+- **등록된 가게**: ✏️ 수정(이름·동네·주소·영업시간·전화·위치) / 🗑️ 삭제(리뷰까지 함께 삭제, 되돌릴 수 없음)
+
+수정·삭제·승인은 PIN 을 검증하는 `SECURITY DEFINER` RPC(`admin_update_shop` · `admin_delete_shop` · `admin_set_shop_status`)로 처리하고, 끝나면 지도·목록을 바로 다시 불러옵니다.
+PIN 은 이 저장소에 두지 않습니다(공개 저장소라 PIN 을 적으면 누구나 관리자가 됩니다). 잊으면 Supabase SQL Editor 에서
+`update public.admin_config set pin_hash = extensions.crypt('새 PIN', extensions.gen_salt('bf'));` 로 바꾸면 됩니다.
 
 ## 로컬에서 보기
 

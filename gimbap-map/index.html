@@ -10,6 +10,10 @@
 <link rel="canonical" href="https://lns9993-sudo.github.io/Namusiki/gimbap-map/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="김밥 지도">
+<meta name="mobile-web-app-capable" content="yes">
 
 <!-- 카톡·문자 공유 미리보기 -->
 <meta property="og:type" content="website">
@@ -484,6 +488,21 @@
   .no-btn{background:var(--coral-soft);color:#A8382A}
   @media (prefers-color-scheme: dark){.no-btn{color:var(--coral)}}
   .admin-status{margin:8px 0 0;font-size:11.5px;color:var(--ink-2)}
+  .admin-sub{margin:14px 0 0;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink-3)}
+  .admin-sub:first-child{margin-top:2px}
+  .admin-sub + .rv-note{margin-top:6px}
+  .edit-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+  .del-btn{background:var(--coral-soft);color:#A8382A}
+  @media (prefers-color-scheme: dark){.del-btn{color:var(--coral)}}
+  .admin-edit{border:1px solid var(--pickle);border-radius:12px;padding:10px 12px;background:var(--pickle-soft)}
+  .admin-edit h3{font-size:14px;color:var(--ink)}
+  .admin-edit .form-field{margin:9px 0 0}
+  .admin-edit .form-field > span{color:var(--ink-2)}
+  .admin-edit .form-field input{padding:8px 10px;font-size:13px;background:var(--surface)}
+  .admin-edit .form-error{min-height:0;margin:6px 0 0}
+  .edit-grid{display:flex;gap:6px}
+  .edit-grid .form-field{flex:1;min-width:0}
+  .admin-edit .admin-actions{margin-top:10px}
   .rv.mine{background:var(--pickle-soft);border-radius:10px;padding:8px 9px;margin-top:6px}
   .rv.mine:first-of-type{border-top:0}
 
@@ -723,7 +742,7 @@
     offline: false,
     nickname: '',
     voterId: '',
-    admin: { open: false, pin: '', pending: null, busy: false, error: '', notice: '' },
+    admin: { open: false, pin: '', pending: null, busy: false, error: '', notice: '', editing: null, form: null, editError: '' },
     draft: { lat: null, lng: null, searching: false, results: null, hint: '', error: '' }
   };
 
@@ -1646,8 +1665,48 @@
     if (has) els.locValue.textContent = Number(state.draft.lat).toFixed(5) + ', ' + Number(state.draft.lng).toFixed(5);
   }
 
+  /* Nominatim 주소를 한국식 순서(도/시 → 시/군 → 구 → 도로명 → 번지)로 정리 */
+  function koreanAddress(r){
+    var a = (r && typeof r.address === 'object' && r.address) ? r.address : null;
+    if (a) {
+      var parts = [];
+      var add = function(v){
+        v = String(v || '').trim();
+        if (!v || parts.indexOf(v) >= 0) return;
+        parts.push(v);
+      };
+      add(a.state || a.province || a.region);
+      add(a.city || a.town || a.municipality || a.county);
+      add(a.borough || a.city_district || a.district);
+      add(a.road || a.pedestrian || a.footway || a.path || a.residential || a.village || a.hamlet);
+      add(a.house_number);
+      var out = parts.join(' ').trim();
+      if (out) return out;
+    }
+    /* 주소 구조가 없으면 display_name 을 뒤집어 쓴다 (우편번호·국가 제외) */
+    var bits = String((r && r.display_name) || '').split(',');
+    var kept = [];
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i].trim();
+      if (!b || /^\d{5}$/.test(b) || b === '대한민국' || b === 'South Korea') continue;
+      kept.push(b);
+    }
+    return kept.reverse().join(' ');
+  }
+
+  function placeLabel(r){
+    var name = String((r && r.name) || '').trim();
+    if (name) return name;
+    var bits = String((r && r.display_name) || '').split(',');
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i].trim();
+      if (b && !/^\d+$/.test(b)) return b;
+    }
+    return bits.length ? bits[0].trim() : '';
+  }
+
   function searchPlaces(q){
-    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=6&accept-language=ko&q=' +
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=kr&limit=6&accept-language=ko&q=' +
       encodeURIComponent(q);
     return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1684,8 +1743,8 @@
     clear(els.searchResults);
     var rows = state.draft.results || [];
     rows.forEach(function(r){
-      var label = String(r.name || '').trim() || String(r.display_name || '').split(',')[0];
-      var addr = String(r.display_name || '').replace(/,\s*대한민국$/, '');
+      var label = placeLabel(r);
+      var addr = koreanAddress(r);
       var b = el('button', { 'class': 'sr-item', type: 'button' }, [
         el('b', { text: label }),
         el('small', { text: addr })
@@ -1820,6 +1879,219 @@
     els.adminSheet.setAttribute('aria-hidden', 'true');
     state.admin.pin = '';
     state.admin.pending = null;
+    state.admin.editing = null;
+    state.admin.form = null;
+    state.admin.editError = '';
+  }
+
+  /* 승인 대기·등록된 가게 어느 쪽이든 id 로 찾아 온다 */
+  function adminFind(id){
+    var rows = state.admin.pending || [];
+    for (var i = 0; i < rows.length; i++) if (rows[i].id === id) return rows[i];
+    return findShop(id);
+  }
+
+  function adminCard(r, pending){
+    var card = el('div', { 'class': 'admin-card' });
+    card.appendChild(el('h3', { text: r.name || '(이름 없음)' }));
+    var meta = [r.area || r.neighborhood, r.address].filter(Boolean).join(' · ');
+    if (meta) card.appendChild(el('p', { text: meta }));
+    var more = [];
+    if (r.hours) more.push('영업 ' + r.hours);
+    if (r.phone) more.push('전화 ' + r.phone);
+    if (pending && r.submitted_by) more.push('신청 ' + r.submitted_by);
+    if (pending) { var date = fmtDate(r.created_at); if (date) more.push(date); }
+    if (more.length) card.appendChild(el('p', { text: more.join(' · ') }));
+    card.appendChild(el('p', {
+      text: (r.lat == null || r.lng == null) ? '위치 없음' : '위치 ' + Number(r.lat).toFixed(5) + ', ' + Number(r.lng).toFixed(5)
+    }));
+
+    var acts = el('div', { 'class': 'admin-actions' });
+    if (pending) {
+      var ok = el('button', { 'class': 'ok-btn', type: 'button', text: '✅ 승인' });
+      var no = el('button', { 'class': 'no-btn', type: 'button', text: '❌ 거절' });
+      ok.addEventListener('click', function(){ adminSetStatus(r.id, 'approved', (r.name || '') + ' 승인'); });
+      no.addEventListener('click', function(){ adminSetStatus(r.id, 'rejected', (r.name || '') + ' 거절'); });
+      acts.appendChild(ok);
+      acts.appendChild(no);
+    }
+    var edit = el('button', { 'class': 'edit-btn', type: 'button', text: '✏️ 수정' });
+    edit.addEventListener('click', function(){ startAdminEdit(r.id); });
+    acts.appendChild(edit);
+    if (!pending) {
+      var del = el('button', { 'class': 'del-btn', type: 'button', text: '🗑️ 삭제' });
+      del.addEventListener('click', function(){ adminDeleteShop(r.id, r.name || ''); });
+      acts.appendChild(del);
+    }
+    card.appendChild(acts);
+    return card;
+  }
+
+  function renderAdminEdit(){
+    var f = state.admin.form || {};
+    var box = el('div', { 'class': 'admin-edit' });
+    box.appendChild(el('h3', { text: '✏️ 가게 정보 수정' }));
+    [['name', '가게 이름 *', 'text', 30],
+     ['area', '동네', 'text', 20],
+     ['address', '주소', 'text', 60],
+     ['hours', '영업 시간', 'text', 60],
+     ['phone', '전화', 'tel', 20]].forEach(function(a){
+      var wrap = el('label', { 'class': 'form-field' });
+      wrap.appendChild(el('span', { text: a[1] }));
+      var input = el('input', { type: a[2], maxlength: a[3], autocomplete: 'off', id: 'adminEdit_' + a[0] });
+      input.value = f[a[0]] || '';
+      wrap.appendChild(input);
+      box.appendChild(wrap);
+    });
+    var grid = el('div', { 'class': 'edit-grid' });
+    [['lat', '위도'], ['lng', '경도']].forEach(function(a){
+      var wrap = el('label', { 'class': 'form-field' });
+      wrap.appendChild(el('span', { text: a[1] }));
+      var input = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', id: 'adminEdit_' + a[0], placeholder: '예: 37.54777' });
+      input.value = f[a[0]] || '';
+      wrap.appendChild(input);
+      grid.appendChild(wrap);
+    });
+    box.appendChild(grid);
+    box.appendChild(el('p', { 'class': 'form-error', text: state.admin.editError || '' }));
+    var acts = el('div', { 'class': 'admin-actions' });
+    var save = el('button', { 'class': 'ok-btn', type: 'button', text: '💾 저장' });
+    var cancel = el('button', { 'class': 'edit-btn', type: 'button', text: '취소' });
+    save.addEventListener('click', saveAdminEdit);
+    cancel.addEventListener('click', function(){
+      state.admin.editing = null;
+      state.admin.form = null;
+      state.admin.editError = '';
+      renderAdmin();
+    });
+    acts.appendChild(save);
+    acts.appendChild(cancel);
+    box.appendChild(acts);
+    return box;
+  }
+
+  function startAdminEdit(id){
+    var r = adminFind(id);
+    if (!r) return;
+    state.admin.editing = id;
+    state.admin.editError = '';
+    state.admin.form = {
+      name: r.name || '',
+      area: r.area || r.neighborhood || '',
+      address: String(r.address || ''),
+      hours: String(r.hours || ''),
+      phone: String(r.phone || ''),
+      lat: (r.lat == null ? '' : String(r.lat)),
+      lng: (r.lng == null ? '' : String(r.lng))
+    };
+    state.admin.notice = '';
+    renderAdmin();
+    var first = document.getElementById('adminEdit_name');
+    if (first) {
+      try { first.scrollIntoView({ block: 'center' }); } catch (e) {}
+      try { first.focus(); first.select(); } catch (e) {}
+    }
+  }
+
+  function saveAdminEdit(){
+    if (!state.admin.pin || state.admin.busy) return;
+    var id = state.admin.editing;
+    if (!id) return;
+    var val = function(k){
+      var n = document.getElementById('adminEdit_' + k);
+      return n ? String(n.value || '').trim() : '';
+    };
+    var name = val('name').slice(0, 30);
+    if (!name) {
+      state.admin.editError = '가게 이름을 적어 주세요.';
+      renderAdmin();
+      return;
+    }
+    var latRaw = val('lat');
+    var lngRaw = val('lng');
+    var lat = latRaw === '' ? null : Number(latRaw);
+    var lng = lngRaw === '' ? null : Number(lngRaw);
+    if ((lat !== null && !isFinite(lat)) || (lng !== null && !isFinite(lng))) {
+      state.admin.editError = '위도·경도는 숫자로 적어 주세요.';
+      renderAdmin();
+      return;
+    }
+    var body = {
+      pin: state.admin.pin,
+      target_id: id,
+      new_name: name,
+      new_area: val('area').slice(0, 20),
+      new_address: val('address').slice(0, 60),
+      new_hours: val('hours').slice(0, 60),
+      new_phone: val('phone').slice(0, 20),
+      new_lat: lat,
+      new_lng: lng
+    };
+    state.admin.form = {
+      name: body.new_name, area: body.new_area, address: body.new_address,
+      hours: body.new_hours, phone: body.new_phone, lat: latRaw, lng: lngRaw
+    };
+    state.admin.editError = '';
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    var saved = false;
+    api('rpc/admin_update_shop', { method: 'POST', body: body }).then(function(){
+      saved = true;
+      state.admin.editing = null;
+      state.admin.form = null;
+      return api('rpc/admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = name + ' 수정 완료';
+      renderAdmin();
+      toast(name + ' 수정 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      if (saved) {
+        state.admin.editing = null;
+        state.admin.form = null;
+        state.admin.notice = name + ' 수정 완료 · 목록 새로고침 실패';
+        renderAdmin();
+        toast(name + ' 수정 완료');
+        return;
+      }
+      state.admin.editError = (e && e.status === 403)
+        ? 'PIN이 맞지 않아요.'
+        : ('저장하지 못했어요: ' + (e && e.message ? e.message : ''));
+      renderAdmin();
+    });
+  }
+
+  function adminDeleteShop(id, name){
+    if (!state.admin.pin || state.admin.busy) return;
+    if (!confirm('“' + (name || '이 가게') + '”를 지울까요?\n별점·한줄평도 함께 사라지고 되돌릴 수 없어요.')) return;
+    state.admin.busy = true;
+    state.admin.notice = '';
+    renderAdmin();
+    var deleted = false;
+    api('rpc/admin_delete_shop', { method: 'POST', body: { pin: state.admin.pin, target_id: id } }).then(function(){
+      deleted = true;
+      if (state.admin.editing === id) { state.admin.editing = null; state.admin.form = null; }
+      return api('rpc/admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } });
+    }).then(function(rows){
+      state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
+      state.admin.busy = false;
+      state.admin.notice = (name || '가게') + ' 삭제 완료';
+      renderAdmin();
+      toast((name || '가게') + ' 삭제 완료');
+    }).catch(function(e){
+      state.admin.busy = false;
+      state.admin.notice = deleted
+        ? (name || '가게') + ' 삭제 완료 · 목록 새로고침 실패'
+        : ('삭제하지 못했어요: ' + (e && e.message ? e.message : ''));
+      renderAdmin();
+    });
   }
 
   function renderAdmin(){
@@ -1829,41 +2101,29 @@
     els.adminError.textContent = state.admin.error || '';
     if (!authed) return;
 
+    var pending = state.admin.pending || [];
+    var approved = allShops() || [];
     els.adminStatus.textContent = state.admin.busy
       ? '처리 중…'
-      : (state.admin.notice || ('승인 대기 ' + ((state.admin.pending || []).length) + '곳'));
+      : (state.admin.notice || ('승인 대기 ' + pending.length + '곳 · 등록 ' + approved.length + '곳'));
 
     clear(els.adminList);
-    var rows = state.admin.pending || [];
-    if (!rows.length) {
+
+    if (state.admin.editing) els.adminList.appendChild(renderAdminEdit());
+
+    els.adminList.appendChild(el('p', { 'class': 'admin-sub', text: '승인 대기 ' + pending.length }));
+    if (!pending.length) {
       els.adminList.appendChild(el('p', { 'class': 'rv-note', text: '대기 중인 신청이 없어요.' }));
-      return;
+    } else {
+      pending.forEach(function(r){ els.adminList.appendChild(adminCard(r, true)); });
     }
-    rows.forEach(function(r){
-      var card = el('div', { 'class': 'admin-card' });
-      card.appendChild(el('h3', { text: r.name || '(이름 없음)' }));
-      var meta = [r.area, r.address].filter(Boolean).join(' · ');
-      if (meta) card.appendChild(el('p', { text: meta }));
-      var more = [];
-      if (r.hours) more.push('영업 ' + r.hours);
-      if (r.phone) more.push('전화 ' + r.phone);
-      if (r.submitted_by) more.push('신청 ' + r.submitted_by);
-      var date = fmtDate(r.created_at);
-      if (date) more.push(date);
-      if (more.length) card.appendChild(el('p', { text: more.join(' · ') }));
-      card.appendChild(el('p', {
-        text: (r.lat == null || r.lng == null) ? '위치 없음' : '위치 ' + Number(r.lat).toFixed(5) + ', ' + Number(r.lng).toFixed(5)
-      }));
-      var acts = el('div', { 'class': 'admin-actions' });
-      var ok = el('button', { 'class': 'ok-btn', type: 'button', text: '✅ 승인' });
-      var no = el('button', { 'class': 'no-btn', type: 'button', text: '❌ 거절' });
-      ok.addEventListener('click', function(){ adminSetStatus(r.id, 'approved', (r.name || '') + ' 승인'); });
-      no.addEventListener('click', function(){ adminSetStatus(r.id, 'rejected', (r.name || '') + ' 거절'); });
-      acts.appendChild(ok);
-      acts.appendChild(no);
-      card.appendChild(acts);
-      els.adminList.appendChild(card);
-    });
+
+    els.adminList.appendChild(el('p', { 'class': 'admin-sub', text: '등록된 가게 ' + approved.length }));
+    if (!approved.length) {
+      els.adminList.appendChild(el('p', { 'class': 'rv-note', text: '등록된 가게가 없어요.' }));
+    } else {
+      approved.forEach(function(r){ els.adminList.appendChild(adminCard(r, false)); });
+    }
   }
 
   function adminLogin(){
@@ -1880,9 +2140,11 @@
       els.adminPin.value = '';
       renderAdmin();
     }).catch(function(e){
-      els.adminError.textContent = (e && e.status === 403)
+      var msg = (e && e.message) ? String(e.message) : '';
+      var wrongPin = (e && e.status === 403) || /invalid_pin|invalid admin pin/i.test(msg);
+      els.adminError.textContent = wrongPin
         ? 'PIN이 맞지 않아요.'
-        : ('확인하지 못했어요. ' + (e && e.message ? e.message : ''));
+        : ('확인하지 못했어요. ' + msg);
     }).then(function(){
       btn.disabled = false;
       btn.textContent = '확인';
@@ -1919,6 +2181,8 @@
     renderAdmin();
     api('rpc/admin_list_pending', { method: 'POST', body: { pin: state.admin.pin } }).then(function(rows){
       state.admin.pending = rows || [];
+      return loadData();
+    }).then(function(){
       state.admin.busy = false;
       state.admin.notice = '';
       renderAdmin();
