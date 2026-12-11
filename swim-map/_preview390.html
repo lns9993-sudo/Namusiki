@@ -15,12 +15,13 @@
 <body>
 <div class="col">
   <p class="cap">390 × 844</p>
-  <iframe id="f" src="./index.html" title="390px 미리보기"></iframe>
+  <iframe id="f" title="390px 미리보기"></iframe>
   <p class="cap" id="dbg">진단…</p>
 </div>
 <script>
   window.__errs = [];
   var f = document.getElementById('f');
+  f.src = './index.html?cb=' + Date.now();
   function hook(){
     try {
       var w = f.contentWindow;
