@@ -9,6 +9,7 @@
 <meta name="description" content="전국의 김밥집 위치·영업시간을 한눈에 보고, 별점·속재료 비율·한줄평을 남겨 보세요. 내 동네 김밥집도 직접 추가할 수 있고, 버튼 하나로 네이버 지도 앱에서 바로 길찾기!">
 <link rel="canonical" href="https://lns9993-sudo.github.io/Namusiki/gimbap-map/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -478,6 +479,26 @@
     margin-top:12px;font-size:11px;color:var(--ink-3);text-decoration:underline;
     background:none;padding:4px 6px;
   }
+  .install-btn{
+    display:block;margin:12px auto 0;padding:8px 15px;border-radius:999px;
+    font-family:'Jua',sans-serif;font-size:12.5px;color:var(--seaweed);
+    background:var(--pickle-soft);border:1px solid rgba(245,183,0,.55);
+  }
+  .install-btn[hidden]{display:none}
+  .tip-backdrop{
+    position:fixed;inset:0;z-index:2200;background:rgba(12,18,13,.5);
+    display:flex;align-items:center;justify-content:center;padding:22px;
+  }
+  .tip-backdrop[hidden]{display:none}
+  .tip-card{
+    width:100%;max-width:340px;background:var(--surface);border-radius:20px;
+    padding:20px 18px;box-shadow:0 18px 40px -24px rgba(0,0,0,.6);text-align:center;
+  }
+  .tip-card h2{font-size:18px}
+  .tip-card p{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--ink-2)}
+  .tip-card p b{color:var(--ink);font-weight:700}
+  .tip-card .tip-sub{font-size:11.5px;color:var(--ink-3)}
+  .tip-card button{width:100%;margin-top:16px;padding:12px;border-radius:13px;font-family:'Jua',sans-serif;font-size:15px}
   .admin-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
   .admin-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
   .admin-card h3{font-size:15px;line-height:1.3}
@@ -588,7 +609,7 @@
       <p class="foot-note">
         영업시간·전화는 2026-12-11 네이버 플레이스에서 확인했어요. 바뀔 수 있으니 방문 전에 지도 앱에서 한 번 더 확인해 주세요.<br>
         별점·한줄평은 <b>모두 함께 쓰는 공용 서버</b>에 쌓여요. 한 사람(기기)당 한 집에 한 표!<br>
-        📱 <b>앱처럼 쓰기</b> — 아이폰 사파리 <b>공유(⬆️)</b> / 안드로이드 크롬 <b>⋮</b> → ‘홈 화면에 추가’<br>
+        <button class="install-btn" id="installBtn" type="button" hidden>📲 홈 화면에 추가</button>
         <button class="admin-link" id="openAdmin" type="button">🔒 관리자</button>
       </p>
     </div>
@@ -682,6 +703,15 @@
     </div>
   </div>
 </section>
+
+<div class="tip-backdrop" id="installTip" hidden>
+  <div class="tip-card" role="dialog" aria-modal="true" aria-labelledby="installTipTitle">
+    <h2 id="installTipTitle">📲 홈 화면에 추가</h2>
+    <p>아이폰 사파리에서는 하단 <b>공유(⬆️)</b> 버튼 → <b>‘홈 화면에 추가’</b>를 누르면 🍙 앱처럼 바로 열려요!</p>
+    <p class="tip-sub">안드로이드 크롬은 우측 상단 <b>⋮</b> → ‘홈 화면에 추가’</p>
+    <button class="primary" id="installTipClose" type="button">알겠어요</button>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2315,6 +2345,59 @@
   document.getElementById('retryBtn').addEventListener('click', function(){ loadData(); });
   document.getElementById('openAdmin').addEventListener('click', openAdmin);
 
+  /* ================================================================
+     홈 화면에 추가 (안드로이드 1클릭 / 아이폰 안내)
+  ================================================================ */
+  var installBtn = document.getElementById('installBtn');
+  var installTip = document.getElementById('installTip');
+  var deferredPrompt = null;
+
+  function isStandalone(){
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+
+  function showInstallTip(){
+    if (installTip) installTip.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn && !isStandalone()) installBtn.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', function(){
+    deferredPrompt = null;
+    if (installBtn) installBtn.hidden = true;
+  });
+
+  if (installBtn) {
+    if (!isStandalone()) installBtn.hidden = false;
+    installBtn.addEventListener('click', function(){
+      if (deferredPrompt) {
+        var p = deferredPrompt;
+        deferredPrompt = null;
+        p.prompt();
+        if (p.userChoice && p.userChoice.then) {
+          p.userChoice.then(function(choice){
+            if (choice && choice.outcome === 'accepted') installBtn.hidden = true;
+          }).catch(function(){});
+        }
+        return;
+      }
+      showInstallTip();
+    });
+  }
+
+  if (installTip) {
+    installTip.addEventListener('click', function(e){ if (e.target === installTip) installTip.hidden = true; });
+  }
+  document.getElementById('installTipClose').addEventListener('click', function(){ if (installTip) installTip.hidden = true; });
+
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('./sw.js').catch(function(){}); } catch (e) {}
+  }
+
   document.getElementById('adminLoginBtn').addEventListener('click', adminLogin);
   document.getElementById('adminCancel').addEventListener('click', closeAdmin);
   document.getElementById('adminClose').addEventListener('click', closeAdmin);
@@ -2348,7 +2431,8 @@
 
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape') {
-      if (els.adminSheet.classList.contains('open')) closeAdmin();
+      if (installTip && !installTip.hidden) installTip.hidden = true;
+      else if (els.adminSheet.classList.contains('open')) closeAdmin();
       else if (els.sheet.classList.contains('open')) closeSheet();
       else if (ui.pinForNew) stopPinPick();
     }
