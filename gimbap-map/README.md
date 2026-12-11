@@ -4,16 +4,17 @@
 
 - 주소: <https://lns9993-sudo.github.io/Namusiki/gimbap-map/>
 - 우장산 김밥집 3곳(원조김밥 우장산점 · 우월김밥 · 뚱채김밥 우장산역점)을 지도에 표시
-- 가게마다 **별점 · 밥/속재료 비율 · 추천 메뉴 · 한줄평**을 남길 수 있음
+- 가게마다 **별점 · 밥/속재료 비율 · 추천 메뉴 · 한줄평**을 남길 수 있음 (**공용 서버**에 모여서 모두에게 보임)
 - **네이버 지도 앱 바로 열기** (모바일 사파리/크롬에서 유니버설 링크로 앱 전환)
 - **링크 공유** 버튼으로 카톡 등에 바로 공유 (Open Graph 미리보기 포함)
-- 새 김밥집 추가 + 지도에서 핀 위치 찍기
+- 새 김밥집 신청 + 지도 장소 검색(OpenStreetMap) + 승인 후 공개
 
 ## 구성
 
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 사이트 전체 (HTML/CSS/JS 한 파일) |
+| `supabase/schema.sql` | Supabase 테이블·RLS·관리자 RPC 스키마 (다시 만들 때 실행) |
 | `og-image.png` | 카톡·문자 공유 미리보기 이미지 (1200×630) |
 | `icon-180.png` | 아이폰 홈 화면 아이콘 |
 | `favicon.svg` | 브라우저 탭 아이콘 |
@@ -22,11 +23,26 @@
 지도는 **Leaflet 1.9.4 + OpenStreetMap** 타일을 CDN에서 불러옵니다.
 주소·좌표·영업시간은 2026-12-11 네이버 플레이스에서 확인한 값입니다.
 
-## 저장 방식
+## 저장 방식 (공용 DB)
 
-서버가 없는 정적 사이트라 **별점·한줄평·추가한 가게는 `localStorage`(`gimbapmap.v1`)에만 저장**됩니다.
-그래서 친구가 링크를 열어 남긴 기록은 친구 브라우저에 따로 쌓이고, 내 화면에는 보이지 않습니다.
-여러 사람의 평가를 한 지도에 모으려면 별도 백엔드(DB)가 필요합니다.
+**Supabase 무료 플랜 · 서울 리전(`ap-northeast-2`)** 프로젝트 `gimbap-map`
+(`znvjpsckjktmlindnajf.supabase.co`)을 공용 DB로 씁니다. 앱은 REST API(`/rest/v1`)를 직접 호출합니다.
+
+| 테이블 | 용도 |
+| --- | --- |
+| `shops` | 김밥집. `status` = `approved` / `pending` / `rejected` |
+| `reviews` | 별점·밥 비율·추천 메뉴·한줄평. `unique(shop_id, voter_id)` = **기기당 한 표** |
+| `admin_config` | 관리자 PIN 해시(bcrypt). RLS 정책이 없어 앱에서는 읽을 수 없음 |
+
+- 브라우저에는 내 **닉네임**과 **기기 ID**(`gimbapmap.voter.v1`)만 저장됩니다.
+- 새로 신청한 집은 `pending` 으로 저장되고, **관리자가 승인해야** 지도에 공개됩니다.
+- RLS: anon 은 승인된 집·리뷰만 SELECT, 신청(`pending`)만 INSERT(`shops` UPDATE·DELETE 불가),
+  리뷰는 승인된 집에만 쓰기 가능. 관리자 기능은 PIN 을 검증하는 `SECURITY DEFINER` RPC 입니다.
+
+## 관리자
+
+앱 아래 **🔒 관리자** → PIN 입력 → 대기 중인 신청을 ✅ 승인 / ❌ 거절.
+PIN 은 이 저장소에 없고 볼트(`GIMBAP_ADMIN_PIN`)에만 있습니다. 바꾸고 싶으면 말씀해 주세요.
 
 ## 로컬에서 보기
 

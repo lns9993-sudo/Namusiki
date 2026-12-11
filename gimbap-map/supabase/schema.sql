@@ -1,0 +1,198 @@
+-- 🍙 우장산 김밥 도장깨기 지도 — Supabase 스키마 (2026-12-11)
+-- Supabase SQL Editor 에서 그대로 실행합니다. 여러 번 실행해도 안전합니다.
+
+create extension if not exists pgcrypto with schema extensions;
+
+/* ---------------- 테이블 ---------------- */
+create table if not exists public.shops (
+  id           text primary key,
+  name         text not null,
+  area         text not null default '',
+  address      text not null default '',
+  hours        text not null default '',
+  phone        text not null default '',
+  naver_id     text,
+  lat          double precision,
+  lng          double precision,
+  status       text not null default 'pending' check (status in ('approved','pending','rejected')),
+  submitted_by text not null default '',
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists public.reviews (
+  id         bigint generated always as identity primary key,
+  shop_id    text not null references public.shops(id) on delete cascade,
+  voter_id   text not null,
+  nickname   text not null,
+  rating     int  not null check (rating between 1 and 5),
+  rice_ratio text not null default '',
+  menu       text not null default '',
+  comment    text not null default '',
+  updated_at timestamptz not null default now(),
+  unique (shop_id, voter_id)
+);
+create index if not exists reviews_shop_idx on public.reviews (shop_id);
+
+-- 관리자 PIN 해시 보관용. RLS 켜고 정책을 하나도 만들지 않아 anon 은 읽을 수 없습니다.
+create table if not exists public.admin_config (
+  id         text primary key default 'main',
+  pin_hash   text not null,
+  created_at timestamptz not null default now()
+);
+
+/* ---------------- 권한 ---------------- */
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.shops to anon, authenticated;
+grant select, insert, update, delete on public.reviews to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+/* ---------------- RLS ---------------- */
+alter table public.shops        enable row level security;
+alter table public.reviews      enable row level security;
+alter table public.admin_config enable row level security;
+
+-- shops: 승인된 집만 읽기, 신청은 'pending' 으로만 넣기. 수정·삭제는 정책 없음 = anon 불가.
+drop policy if exists shops_select_approved on public.shops;
+create policy shops_select_approved on public.shops
+  for select to anon, authenticated
+  using (status = 'approved');
+
+drop policy if exists shops_insert_pending on public.shops;
+create policy shops_insert_pending on public.shops
+  for insert to anon, authenticated
+  with check (status = 'pending' and char_length(btrim(name)) between 1 and 40);
+
+-- reviews: 승인된 집의 리뷰만 읽기/쓰기. 한 사람(기기) 한 표는 unique(shop_id, voter_id).
+drop policy if exists reviews_select_approved on public.reviews;
+create policy reviews_select_approved on public.reviews
+  for select to anon, authenticated
+  using (exists (select 1 from public.shops s where s.id = reviews.shop_id and s.status = 'approved'));
+
+drop policy if exists reviews_insert_approved on public.reviews;
+create policy reviews_insert_approved on public.reviews
+  for insert to anon, authenticated
+  with check (exists (select 1 from public.shops s where s.id = reviews.shop_id and s.status = 'approved'));
+
+drop policy if exists reviews_update_own on public.reviews;
+create policy reviews_update_own on public.reviews
+  for update to anon, authenticated
+  using (exists (select 1 from public.shops s where s.id = reviews.shop_id and s.status = 'approved'))
+  with check (exists (select 1 from public.shops s where s.id = reviews.shop_id and s.status = 'approved'));
+
+drop policy if exists reviews_delete_own on public.reviews;
+create policy reviews_delete_own on public.reviews
+  for delete to anon, authenticated
+  using (exists (select 1 from public.shops s where s.id = reviews.shop_id and s.status = 'approved'));
+
+/* ---------------- 리뷰 잠금 트리거 ---------------- */
+create or replace function public.reviews_touch() returns trigger
+language plpgsql as $$
+begin
+  if new.shop_id is distinct from old.shop_id or new.voter_id is distinct from old.voter_id then
+    raise exception 'shop_id와 voter_id는 바꿀 수 없어요';
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists reviews_touch on public.reviews;
+create trigger reviews_touch before update on public.reviews
+  for each row execute function public.reviews_touch();
+
+/* ---------------- 관리자 함수 ---------------- */
+create or replace function public.admin_ok(pin text) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select exists (
+    select 1 from public.admin_config c
+    where c.id = 'main' and c.pin_hash = extensions.crypt(coalesce(pin, ''), c.pin_hash)
+  );
+$$;
+
+create or replace function public.admin_list_pending(pin text)
+returns table (id text, name text, area text, address text, hours text, phone text,
+               naver_id text, lat double precision, lng double precision,
+               submitted_by text, created_at timestamptz)
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.admin_ok(pin) then
+    raise exception 'invalid_pin' using errcode = '28000';
+  end if;
+  return query
+    select s.id, s.name, s.area, s.address, s.hours, s.phone, s.naver_id, s.lat, s.lng,
+           s.submitted_by, s.created_at
+      from public.shops s
+     where s.status = 'pending'
+     order by s.created_at asc;
+end $$;
+
+create or replace function public.admin_set_shop_status(pin text, target_id text, new_status text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.admin_ok(pin) then
+    raise exception 'invalid_pin' using errcode = '28000';
+  end if;
+  if new_status not in ('approved', 'pending', 'rejected') then
+    raise exception 'bad_status';
+  end if;
+  if new_status = 'rejected' then
+    delete from public.shops where id = target_id;
+    return json_build_object('ok', true, 'id', target_id, 'status', 'deleted');
+  end if;
+  update public.shops set status = new_status where id = target_id;
+  if not found then
+    raise exception 'not_found';
+  end if;
+  return json_build_object('ok', true, 'id', target_id, 'status', new_status);
+end $$;
+
+create or replace function public.admin_delete_shop(pin text, target_id text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.admin_ok(pin) then
+    raise exception 'invalid_pin' using errcode = '28000';
+  end if;
+  delete from public.shops where id = target_id;
+  return json_build_object('ok', true, 'id', target_id);
+end $$;
+
+-- 최초 1회만 PIN 을 심는 함수. 이미 PIN 이 있으면 아무것도 하지 않습니다.
+create or replace function public.admin_init_pin(pin text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if exists (select 1 from public.admin_config) then
+    raise exception 'already_initialized';
+  end if;
+  if pin is null or char_length(pin) < 4 then
+    raise exception 'weak_pin';
+  end if;
+  insert into public.admin_config (id, pin_hash)
+  values ('main', extensions.crypt(pin, extensions.gen_salt('bf', 11)));
+  return json_build_object('ok', true);
+end $$;
+
+grant execute on function public.admin_list_pending(text)         to anon, authenticated;
+grant execute on function public.admin_set_shop_status(text,text,text) to anon, authenticated;
+grant execute on function public.admin_delete_shop(text,text)     to anon, authenticated;
+grant execute on function public.admin_init_pin(text)             to anon, authenticated;
+
+-- PIN 대입을 시도할 수 있는 admin_ok 는 anon 에게 열지 않습니다.
+revoke execute on function public.admin_ok(text) from public, anon, authenticated;
+
+/* ---------------- 기본 김밥집 3곳 ---------------- */
+insert into public.shops (id, name, area, address, hours, phone, naver_id, lat, lng, status, submitted_by)
+values
+  ('wonjo',     '원조김밥 우장산점',   '우장산',   '서울 강서구 강서로45길 9',
+   '06:00~20:30 · 브레이크 15:00~16:00 · 화요일 휴무', '0507-1370-8462', '18394515',
+   37.5477744, 126.8356214, 'approved', '운영자'),
+  ('woowol',    '우월김밥',            '우장산',   '서울 강서구 강서로45가길 10',
+   '매일 08:00~21:00', '0507-1336-2399', '2023934462',
+   37.5474910, 126.8353869, 'approved', '운영자'),
+  ('ddungchae', '뚱채김밥 우장산역점', '우장산역', '서울 강서구 강서로 247',
+   '매일 08:00~20:00 · 일요일 휴무', '02-2690-3550', '2049859129',
+   37.5477960, 126.8360474, 'approved', '운영자')
+on conflict (id) do update set
+  name = excluded.name, area = excluded.area, address = excluded.address,
+  hours = excluded.hours, phone = excluded.phone, naver_id = excluded.naver_id,
+  lat = excluded.lat, lng = excluded.lng, status = 'approved';
+
+notify pgrst, 'reload schema';
