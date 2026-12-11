@@ -428,6 +428,27 @@
   .primary{background:var(--pickle);color:#241B00;box-shadow:0 10px 20px -14px rgba(245,183,0,.95)}
   .sheet-note{margin:10px 0 0;font-size:11px;color:var(--ink-3);text-align:center;line-height:1.5}
 
+  /* ---------- 검색 먼저 · 자동 채움 ---------- */
+  .search-first{margin-bottom:2px}
+  .search-first > span{font-size:12px;color:var(--ink-2);letter-spacing:.02em}
+  .search-first input{font-size:15px;padding:12px 13px}
+  .area-line{display:flex;align-items:center;gap:7px;margin:-3px 0 12px;font-size:11.5px;color:var(--ink-3)}
+  .area-line b{font-size:12px;color:var(--seaweed);background:var(--pickle-soft);border:1px solid rgba(245,183,0,.45);border-radius:999px;padding:4px 10px;font-weight:700}
+  .area-line b.empty{color:var(--ink-3);background:var(--surface-2);border-color:var(--line);font-weight:600}
+  .more-fields{border:1px dashed var(--line-2);border-radius:12px;padding:8px 12px 0;margin:0 0 10px}
+  .more-fields > summary{font-size:11.5px;font-weight:700;color:var(--ink-3);cursor:pointer;list-style:none;padding:2px 0 8px}
+  .more-fields > summary::-webkit-details-marker{display:none}
+  .more-fields > summary::after{content:' ▾';font-size:10px}
+  .more-fields[open] > summary::after{content:' ▴'}
+  .more-fields[open] > summary{margin-bottom:2px}
+  .more-fields .form-field:last-of-type{margin-bottom:10px}
+  .nick-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:var(--ink-2)}
+  .nick-row span{flex:1}
+  .nick-row b{color:var(--ink)}
+  .nick-row button{font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .sr-item .sr-area{display:inline-block;margin-top:4px;font-style:normal;font-size:10px;font-weight:700;color:var(--seaweed);background:var(--pickle-soft);border-radius:999px;padding:2px 7px}
+  .form-field[hidden],.nick-row[hidden]{display:none}
+
   .toast{
     position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:2100;
     transform:translate(-50%,16px);background:var(--seaweed);color:var(--rice-ink);
@@ -655,39 +676,49 @@
 <section class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
   <div class="grab"></div>
   <h2 id="sheetTitle">새 김밥집 신청</h2>
-  <p class="sheet-sub">이름만 적어도 신청돼요. 관리자가 승인하면 지도에 공개됩니다.</p>
+  <p class="sheet-sub">검색해서 고르면 이름·주소·동네·위치가 알아서 채워져요. 관리자가 승인하면 지도에 공개됩니다.</p>
 
-  <label class="form-field">
-    <span>🔍 지도에서 가게 검색 (선택)</span>
+  <label class="form-field search-first">
+    <span>🔍 가게 이름이나 주소 검색</span>
     <div class="search-row">
-      <input id="placeQuery" type="text" maxlength="60" placeholder="예: 뚱채김밥 / 강서로 247" autocomplete="off">
+      <input id="placeQuery" type="search" maxlength="60" placeholder="예: 오선모 옛날김밥, 우장산역" autocomplete="off" enterkeyhint="search">
       <button id="placeSearchBtn" type="button">검색</button>
     </div>
   </label>
-  <p class="search-hint" id="searchHint"></p>
   <div class="search-results" id="searchResults"></div>
+  <p class="search-hint" id="searchHint">지도에 안 나오면 도로명 주소를 검색하거나 지도를 직접 눌러 위치를 찍어 주세요.</p>
 
   <label class="form-field">
-    <span>김밥집 이름 *</span>
-    <input id="newName" type="text" maxlength="30" placeholder="예: 할매김밥" autocomplete="off">
+    <span>가게 이름 *</span>
+    <input id="newName" type="text" maxlength="30" placeholder="예: 오선모 옛날김밥" autocomplete="off">
   </label>
   <label class="form-field">
-    <span>동네</span>
-    <input id="newArea" type="text" maxlength="20" placeholder="예: 해운대" autocomplete="off">
+    <span>주소</span>
+    <input id="newAddress" type="text" maxlength="60" placeholder="검색하면 자동으로 채워져요" autocomplete="off">
   </label>
-  <label class="form-field">
-    <span>주소 (선택)</span>
-    <input id="newAddress" type="text" maxlength="60" placeholder="예: 부산 해운대구 해운대로 1" autocomplete="off">
-  </label>
-  <label class="form-field">
-    <span>영업 시간 (선택)</span>
-    <input id="newHours" type="text" maxlength="60" placeholder="예: 07:00~20:00 (일요일 휴무)" autocomplete="off">
-  </label>
-  <label class="form-field">
-    <span>전화 (선택)</span>
-    <input id="newPhone" type="tel" maxlength="20" placeholder="예: 02-1234-5678" autocomplete="off">
-  </label>
-  <label class="form-field">
+  <div class="area-line">
+    <span>🏷️ 동네</span>
+    <b id="areaChip" class="empty">검색하면 자동으로 정해져요</b>
+  </div>
+  <input id="newArea" type="hidden" maxlength="20" value="">
+
+  <details class="more-fields">
+    <summary>영업시간·전화도 알면 적어 주세요 (선택)</summary>
+    <label class="form-field">
+      <span>영업 시간</span>
+      <input id="newHours" type="text" maxlength="60" placeholder="예: 07:00~20:00 (일요일 휴무)" autocomplete="off">
+    </label>
+    <label class="form-field">
+      <span>전화</span>
+      <input id="newPhone" type="tel" maxlength="20" placeholder="예: 02-1234-5678" autocomplete="off">
+    </label>
+  </details>
+
+  <div class="nick-row" id="nickSaved" hidden>
+    <span>신청자 <b id="nickSavedName"></b></span>
+    <button type="button" id="nickChange">바꾸기</button>
+  </div>
+  <label class="form-field" id="nickField">
     <span>신청자 닉네임</span>
     <input id="newSubmitter" type="text" maxlength="20" placeholder="예: 남식" autocomplete="off">
   </label>
@@ -865,6 +896,11 @@
     placeSearchBtn: document.getElementById('placeSearchBtn'),
     searchHint: document.getElementById('searchHint'),
     searchResults: document.getElementById('searchResults'),
+    areaChip: document.getElementById('areaChip'),
+    nickSaved: document.getElementById('nickSaved'),
+    nickSavedName: document.getElementById('nickSavedName'),
+    nickField: document.getElementById('nickField'),
+    nickChange: document.getElementById('nickChange'),
     locRow: document.getElementById('locRow'),
     locRowEmpty: document.getElementById('locRowEmpty'),
     locValue: document.getElementById('locValue'),
@@ -1890,29 +1926,42 @@
      새 김밥집 신청
   ================================================================ */
   function resetDraft(){
-    state.draft = { lat: null, lng: null, searching: false, results: null, hint: '', error: '' };
+    state.draft = { lat: null, lng: null, searching: false, results: null, hint: '', error: '', nameAuto: false, addrAuto: false };
     if (tempMarker && map) { map.removeLayer(tempMarker); tempMarker = null; }
   }
 
   function openSheet(reset){
     if (reset !== false) {
       els.newName.value = '';
-      els.newArea.value = '';
       els.newAddress.value = '';
       els.newHours.value = '';
       els.newPhone.value = '';
       els.newSubmitter.value = state.nickname || '';
       els.placeQuery.value = '';
       els.formError.textContent = '';
-      els.searchHint.textContent = '';
+      els.searchHint.textContent = SEARCH_HINT_DEFAULT;
       clear(els.searchResults);
+      setArea('');
+      var more = els.sheet.querySelector('.more-fields');
+      if (more) more.open = false;
       resetDraft();
     }
+    renderNick();
     renderLocRow();
     els.backdrop.classList.add('open');
     els.sheet.classList.add('open');
     els.sheet.setAttribute('aria-hidden', 'false');
-    setTimeout(function(){ try { els.newName.focus(); } catch (e) {} }, 320);
+    setTimeout(function(){ try { els.placeQuery.focus(); } catch (e) {} }, 320);
+  }
+
+  /* 저장된 닉네임이 있으면 입력칸 대신 한 줄로 보여 준다 (다시 안 쳐도 되게) */
+  function renderNick(){
+    var nick = oneLine(state.nickname || '', 20);
+    if (!els.nickSaved || !els.nickField) return;
+    els.nickSaved.hidden = !nick;
+    els.nickField.hidden = !!nick;
+    if (nick) els.nickSavedName.textContent = nick;
+    else els.newSubmitter.value = '';
   }
 
   function closeSheet(){
@@ -1930,6 +1979,55 @@
     els.locRow.hidden = !has;
     els.locRowEmpty.hidden = has;
     if (has) els.locValue.textContent = Number(state.draft.lat).toFixed(5) + ', ' + Number(state.draft.lng).toFixed(5);
+  }
+
+  var SEARCH_HINT_DEFAULT = '지도에 안 나오면 도로명 주소를 검색하거나 지도를 직접 눌러 위치를 찍어 주세요.';
+
+  /* 주소 구성요소에서 '동네'를 만든다 — 서울 강서구 화곡동 → 강서 화곡동 / 전북 전주시 완산구 삼천1동 → 전주 삼천1동 */
+  function deriveArea(r){
+    var a = (r && typeof r.address === 'object' && r.address) ? r.address : null;
+    if (a) {
+      var si = String(a.city || a.town || a.municipality || '').trim();
+      var gu = String(a.city_district || a.borough || a.district || a.county || '').trim();
+      var dong = String(a.suburb || a.neighbourhood || a.quarter || a.village || a.hamlet || a.residential || a.locality || '').trim();
+      var base = '';
+      if (si && /시$/.test(si) && !/(특별시|광역시|특별자치시)$/.test(si)) base = si.replace(/\s*시$/, '');
+      else if (gu) base = gu.replace(/\s*(구|군)$/, '');
+      else if (si) base = si.replace(/\s*(특별시|광역시|특별자치시|시)$/, '');
+      if (!dong && gu && base !== gu.replace(/\s*(구|군)$/, '')) dong = gu.replace(/\s*(구|군)$/, '');
+      if (base && dong && base === dong) base = '';
+      var out = [base, dong].filter(Boolean).join(' ').trim();
+      if (out) return out.slice(0, 20);
+    }
+    return deriveAreaFromText(koreanAddress(r));
+  }
+
+  /* 주소 글자에서 동네 뽑기 (직접 적은 주소·지도에서 찍은 위치 대비) */
+  function deriveAreaFromText(text){
+    var bits = String(text || '').split(/\s+/).filter(Boolean);
+    var si = '', gu = '', gun = '', dong = '';
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i];
+      if (b.length > 10) continue;
+      if (!si && /시$/.test(b) && !/(특별시|광역시|특별자치시)$/.test(b)) { si = b; continue; }
+      if (!gu && /구$/.test(b)) { gu = b; continue; }
+      if (!gun && /군$/.test(b)) { gun = b; continue; }
+      if (!dong && /(동|읍|면)$/.test(b) && !/(로|길)$/.test(b)) { dong = b; continue; }
+    }
+    var base = '';
+    if (si) base = si.replace(/시$/, '');
+    else if (gu) base = gu.replace(/구$/, '');
+    else if (gun) base = gun.replace(/군$/, '');
+    return [base, dong].filter(Boolean).join(' ').trim().slice(0, 20);
+  }
+
+  function setArea(area){
+    area = oneLine(area || '', 20);
+    if (els.newArea) els.newArea.value = area;
+    if (els.areaChip) {
+      els.areaChip.textContent = area || '검색하면 자동으로 정해져요';
+      els.areaChip.classList.toggle('empty', !area);
+    }
   }
 
   /* Nominatim 주소를 한국식 순서(도/시 → 시/군 → 구 → 도로명 → 번지)로 정리 */
@@ -1972,18 +2070,100 @@
     return bits.length ? bits[0].trim() : '';
   }
 
-  function searchPlaces(q){
+  /* 결과가 실제 가게(POI)인지 — 도로명 주소 결과와 구분한다 */
+  function isPoi(r){
+    var cat = String((r && (r.category || r.osm_key)) || '').toLowerCase();
+    var typ = String((r && (r.type || r.osm_value)) || '').toLowerCase();
+    if (['amenity', 'shop', 'tourism', 'building', 'leisure', 'office', 'healthcare', 'craft', 'historic', 'man_made', 'club'].indexOf(cat) >= 0) return true;
+    return /restaurant|fast_food|cafe|food_court|convenience|bakery|deli|snack|kimbap|gimbap/.test(typ);
+  }
+
+  /* 가게 이름으로 쓸 만한 이름만 (도로명·동네 이름은 비워 둔다) */
+  function pickName(r){
+    var name = String((r && r.name) || '').trim();
+    if (!name) return '';
+    if (isPoi(r)) return name;
+    if (/김밥|분식|주먹밥|도시락|롤|kimbap|gimbap/i.test(name)) return name;
+    return '';
+  }
+
+  /* Nominatim — 한국 주소·가게 */
+  function searchNominatim(q){
     var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=kr&limit=6&accept-language=ko&q=' +
       encodeURIComponent(q);
     return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
+    }).then(function(rows){ return Array.isArray(rows) ? rows : []; });
+  }
+
+  /* Photon — 한국 가게·주소를 한 번 더 (Nominatim 이 놓치는 곳 보충) */
+  function searchPhoton(q){
+    var url = 'https://photon.komoot.io/api/?limit=6&lang=default&q=' + encodeURIComponent(q);
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(data){
+      var feats = (data && data.features) || [];
+      return feats.filter(function(f){
+        var p = (f && f.properties) || {};
+        var where = String(p.state || '') + String(p.city || '') + String(p.district || '');
+        return /Korea|대한민국/i.test(String(p.country || '')) ||
+          /서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주/.test(where);
+      }).map(function(f){
+        var p = f.properties || {};
+        var c = (f.geometry && f.geometry.coordinates) || [];
+        return {
+          name: p.name || p.street || '',
+          display_name: [p.name, p.street, p.housenumber, p.district, p.city, p.state].filter(Boolean).join(', '),
+          lat: String(c[1]),
+          lon: String(c[0]),
+          category: p.osm_key || '',
+          type: p.osm_value || '',
+          address: {
+            state: p.state, city: p.city, city_district: p.district,
+            road: p.street, house_number: p.housenumber,
+            /* Photon 의 district 는 서울에서는 구, 지방에서는 동으로 들어온다 */
+            suburb: p.locality || (/[구시군]$/.test(String(p.district || '')) ? '' : p.district),
+            postcode: p.postcode
+          }
+        };
+      });
+    });
+  }
+
+  /* 두 검색 결과를 겹치지 않게 합친다 (50m 안이면 같은 곳) */
+  function mergeResults(groups){
+    var out = [];
+    (groups || []).forEach(function(rows){
+      (rows || []).forEach(function(r){
+        var lat = Number(r && r.lat), lng = Number(r && r.lon);
+        if (!isFinite(lat) || !isFinite(lng)) return;
+        var near = false;
+        for (var i = 0; i < out.length; i++) {
+          if (Math.abs(Number(out[i].lat) - lat) < 0.0006 && Math.abs(Number(out[i].lon) - lng) < 0.0006) { near = true; break; }
+        }
+        if (!near) out.push(r);
+      });
+    });
+    return out.slice(0, 8);
+  }
+
+  function searchPlaces(q){
+    return Promise.all([
+      searchNominatim(q).catch(function(){ return []; }),
+      searchPhoton(q).catch(function(){ return []; })
+    ]).then(function(groups){
+      var merged = mergeResults(groups);
+      if (merged.length) return merged;
+      return (groups[0] && groups[0].length) ? groups[0] : (groups[1] || []);
     });
   }
 
   function doPlaceSearch(){
     var q = oneLine(els.placeQuery.value, 60);
     if (q.length < 2) { els.searchHint.textContent = '두 글자 이상 적어 주세요.'; return; }
+    if (state.draft.searching) return;
     state.draft.searching = true;
     els.placeSearchBtn.disabled = true;
     els.placeSearchBtn.textContent = '…';
@@ -1993,8 +2173,8 @@
     searchPlaces(q).then(function(rows){
       state.draft.results = rows || [];
       els.searchHint.textContent = state.draft.results.length
-        ? '가게를 고르면 이름·주소·위치가 자동으로 채워져요.'
-        : '검색 결과가 없어요. 주소나 동네 이름으로 다시 찾아보세요.';
+        ? '가게를 고르면 이름·주소·동네·위치가 자동으로 채워져요.'
+        : '검색 결과가 없어요. 도로명 주소나 동네 이름으로 다시 찾아보거나, 지도를 직접 눌러 위치를 찍어 주세요.';
       renderSearchResults();
     }).catch(function(){
       els.searchHint.textContent = '장소 검색을 쓰지 못했어요. 직접 적고 지도에서 위치를 찍어 주세요.';
@@ -2012,10 +2192,13 @@
     rows.forEach(function(r){
       var label = placeLabel(r);
       var addr = koreanAddress(r);
-      var b = el('button', { 'class': 'sr-item', type: 'button' }, [
+      var area = deriveArea(r);
+      var kids = [
         el('b', { text: label }),
         el('small', { text: addr })
-      ]);
+      ];
+      if (area) kids.push(el('i', { 'class': 'sr-area', text: '동네 ' + area }));
+      var b = el('button', { 'class': 'sr-item', type: 'button' }, kids);
       b.addEventListener('click', function(){ pickPlace(r, label, addr); });
       els.searchResults.appendChild(b);
     });
@@ -2024,16 +2207,33 @@
   function pickPlace(r, label, addr){
     var lat = Number(r.lat), lng = Number(r.lon);
     if (isFinite(lat) && isFinite(lng)) { state.draft.lat = lat; state.draft.lng = lng; }
-    if (!els.newName.value.trim()) els.newName.value = label.slice(0, 30);
-    if (!els.newAddress.value.trim()) els.newAddress.value = addr.slice(0, 60);
-    var name = els.newName.value;
-    els.searchHint.textContent = /김밥|분식|주먹밥|도시락|롤|kimbap|sushi|초밥/i.test(name)
-      ? '좋아요! 이름·주소·위치를 채웠어요.'
-      : '“' + name + '” 이름에 ‘김밥’이 없어요. 김밥집이 맞는지 한 번 더 확인해 주세요.';
+
+    var name = pickName(r);
+    if (name && (!els.newName.value.trim() || state.draft.nameAuto)) {
+      els.newName.value = name.slice(0, 30);
+      state.draft.nameAuto = true;
+    }
+    if (addr && (!els.newAddress.value.trim() || state.draft.addrAuto)) {
+      els.newAddress.value = addr.slice(0, 60);
+      state.draft.addrAuto = true;
+    }
+    setArea(deriveArea(r) || deriveAreaFromText(els.newAddress.value));
+
     clear(els.searchResults);
     state.draft.results = null;
+    els.placeQuery.value = '';
     renderLocRow();
     placeTempMarker();
+
+    var shown = els.newName.value.trim();
+    if (!shown) {
+      els.searchHint.textContent = '주소를 채웠어요. 가게 이름만 적으면 돼요.';
+      try { els.newName.focus(); } catch (e) {}
+    } else if (/김밥|분식|주먹밥|도시락|롤|kimbap|gimbap|sushi|초밥/i.test(shown)) {
+      els.searchHint.textContent = '좋아요! 이제 ‘신청하기’만 누르면 돼요.';
+    } else {
+      els.searchHint.textContent = '“' + shown + '” 이름에 ‘김밥’이 없어요. 김밥집이 맞는지 한 번 더 확인해 주세요.';
+    }
   }
 
   function placeTempMarker(){
@@ -2043,6 +2243,38 @@
       radius: 9, color: '#F5B700', weight: 3, fillColor: '#F5B700', fillOpacity: 0.45
     }).addTo(map);
     map.setView([state.draft.lat, state.draft.lng], Math.max(map.getZoom() || 16, 17));
+  }
+
+  /* 지도를 눌러 위치를 찍었을 때 주소·동네까지 채워 준다 */
+  function reverseGeocode(lat, lng){
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=ko&lat=' +
+      encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
+  function fillFromPin(lat, lng){
+    if (!isFinite(lat) || !isFinite(lng)) return;
+    els.searchHint.textContent = '위치를 찍었어요. 주소를 찾는 중…';
+    reverseGeocode(lat, lng).then(function(r){
+      if (!r || r.error) throw new Error('no address');
+      var addr = koreanAddress(r);
+      if (addr && (!els.newAddress.value.trim() || state.draft.addrAuto)) {
+        els.newAddress.value = addr.slice(0, 60);
+        state.draft.addrAuto = true;
+      }
+      setArea(deriveArea(r) || deriveAreaFromText(els.newAddress.value));
+      if (els.newName.value.trim()) {
+        els.searchHint.textContent = '주소를 채웠어요. 이제 ‘신청하기’만 누르면 돼요.';
+      } else {
+        els.searchHint.textContent = '주소를 채웠어요. 가게 이름만 적으면 돼요.';
+        try { els.newName.focus(); } catch (e) {}
+      }
+    }).catch(function(){
+      els.searchHint.textContent = '주소는 못 찾았어요. 직접 적어 주세요.';
+    });
   }
 
   function startPinPick(){
@@ -2069,6 +2301,7 @@
     placeTempMarker();
     openSheet(false);
     toast('위치를 찍었어요 📍');
+    fillFromPin(state.draft.lat, state.draft.lng);
   }
 
   function saveNewShop(){
@@ -2773,12 +3006,37 @@
     if (e.key === 'Enter') { e.preventDefault(); doPlaceSearch(); }
   });
 
+  /* 타이핑만 해도 알아서 찾아 준다 (멈추고 0.7초 뒤) */
+  var searchTimer = null;
+  els.placeQuery.addEventListener('input', function(){
+    var q = oneLine(els.placeQuery.value, 60);
+    if (searchTimer) clearTimeout(searchTimer);
+    if (q.length < 2) { clear(els.searchResults); return; }
+    searchTimer = setTimeout(doPlaceSearch, 700);
+  });
+
+  /* 이름·주소를 직접 고쳐 쓰면 자동 채움을 멈추고 동네를 다시 뽑는다 */
+  els.newName.addEventListener('input', function(){ state.draft.nameAuto = false; });
+  els.newAddress.addEventListener('input', function(){
+    state.draft.addrAuto = false;
+    setArea(deriveAreaFromText(els.newAddress.value));
+  });
+
+  if (els.nickChange) {
+    els.nickChange.addEventListener('click', function(){
+      els.nickSaved.hidden = true;
+      els.nickField.hidden = false;
+      els.newSubmitter.value = state.nickname || '';
+      try { els.newSubmitter.focus(); } catch (e) {}
+    });
+  }
+
   els.backdrop.addEventListener('click', function(){
     if (els.adminSheet.classList.contains('open')) closeAdmin();
     else closeSheet();
   });
 
-  [els.newName, els.newSubmitter, els.placeQuery, els.newArea, els.newAddress, els.newHours, els.newPhone].forEach(function(input, idx, arr){
+  [els.newName, els.newAddress, els.newHours, els.newPhone, els.newSubmitter].forEach(function(input, idx, arr){
     input.addEventListener('keydown', function(e){
       if (e.key !== 'Enter') return;
       e.preventDefault();
